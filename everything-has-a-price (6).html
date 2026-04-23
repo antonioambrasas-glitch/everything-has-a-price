@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Everything Has a Price</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300;8..144,400;8..144,700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;outline:none;}
+
+:root{
+  /* Layout */
+  --sw:    270px;
+  --btn-w: 250px;
+  --btn-h: 30px;
+  --gap:   10px;
+
+  /* Tipografia */
+  --font: 'Roboto Flex', Arial, sans-serif;
+
+  /* Base neutros */
+  --bg:     #35352c;
+  --sidebar:#2a2a22;
+  --ibg:    rgba(53,53,44,0.10);   /* cor_escura 10% */
+  --ibg2:   rgba(53,53,44,0.10);   /* cor_escura 10% */
+  --border: rgba(255,255,255,0.09);
+  --border2:rgba(255,255,255,0.20);
+  --clara:  #f2f2e9;
+  --text:   #f2f2e9;
+  --text2:  #a09880;
+  --text3:  #63635a;
+  --yellow: #fff800;
+  --green:  #7ed87e;
+
+  /* Sombras conforme spec
+     0px blur, preto 10% opacidade, blend multiply */
+  --shadow-color:  rgba(0,0,0,0.10);
+  --btn-shadow:    drop-shadow(0 2px 0 var(--shadow-color));
+  --box-inner:     inset 0 2px 0 rgba(0,0,0,0.10);  /* 0px blur, 2px baixo, preto 10% */
+  --lbl-shadow:    0 2px 0 var(--shadow-color);
+
+  /* Cores das seções */
+  --c1: #99783d; --c1b: #4a3010; --c1m: #6a5020;
+  --c2: #8e8c3d; --c2b: #3e3e10; --c2m: #606020;
+  --c3: #679354; --c3b: #1e3a14; --c3m: #3a5828;
+  --c4: #4a8e7c; --c4b: #0e3028; --c4m: #285a4e;
+  --c5: #568391; --c5b: #102030; --c5m: #284858;
+  --c6: #846b91; --c6b: #24103a; --c6m: #4a2860;
+  --c7: #966f6f; --c7b: #3a1010; --c7m: #5e2828;
+
+  --csys:  #63635a;
+  --ctrab: #fff800;
+
+  /* Cor do bg-layer por tela (referencia a cor do botão de nav) */
+  --bg-home: var(--csys);
+  --bg-msg:  var(--c1);
+  --bg-emp:  var(--c2);
+  --bg-neg:  var(--c3);
+  --bg-fin:  var(--c4);
+  --bg-com:  var(--c5);
+  --bg-per:  var(--c6);
+  --bg-enc:  var(--c7);
+}
+
+html,body{width:100%;height:100%;font-family:var(--font);background:#111;color:var(--text);overflow:hidden;user-select:none;}
+
+/* ══════════════════════════════════════
+   SISTEMA DE FUNDO — 3 CAMADAS
+   1. .bg-layer  → cor da seção, ocupa tudo
+   2. .sidebar   → cor_sistema, 300px, sobre o bg-layer
+   3. .overlay   → cor_escura 10% opac, cobre tudo
+══════════════════════════════════════ */
+/* ══ REGRAS GLOBAIS EXTRAS ══════════════════════
+   Botões cor_clara e cor_trabalho: texto Extra Black cor_escura
+══════════════════════════════════════════════ */
+.btn-clara, .btn.next, .btn.btn-clara {
+  background: var(--clara) !important;
+  color: var(--bg) !important;
+  font-weight: 900 !important;   /* Extra Black */
+  font-size: 16px !important;
+  height: 40px !important;
+}
+.btn-trabalho {
+  background: var(--ctrab) !important;
+  color: var(--bg) !important;
+  font-weight: 900 !important;   /* Extra Black */
+  font-size: 16px !important;
+  height: 40px !important;
+}
+/* Garantir que cfg-btn com btn-clara também pega 40px */
+.cfg-btn.btn-clara {
+  background: var(--clara) !important;
+  color: var(--bg) !important;
+  font-weight: 900 !important;
+  font-size: 16px !important;
+  height: 40px !important;
+}
+
+/* ══ 4 CAMADAS DE FUNDO ══════════════════════
+   1. bg-layer     → cor da seção, 100vw × 100vh
+   2. sidebar-bg   → cor_sistema, 300px × 100vh
+   3. overlay      → cor_escura 10% sobre tudo
+   4. content-overlay → cor_escura 10%, cobre só a área de conteúdo (a partir de 300px)
+══════════════════════════════════════════ */
+.bg-layer{
+  position:fixed; inset:0; z-index:0;
+  background:var(--csys);
+  transition:background .3s;
+}
+.sidebar-bg{
+  position:fixed; top:0; left:0; z-index:1;
+  width:270px; height:100vh;
+  background:var(--csys);
+  pointer-events:none;
+}
+.overlay{
+  position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:rgba(53,53,44,0.10);
+  mix-blend-mode:multiply;
+}
+.content-overlay{
+  position:fixed; top:0; left:270px; right:0; bottom:0; z-index:2;
+  pointer-events:none;
+  background:rgba(53,53,44,0.10);
+  mix-blend-mode:multiply;
+}
+/* Screens e seu conteúdo ficam acima de todas as camadas */
+.screen{ z-index:3; position:relative; }
+
+/* ── UTILITÁRIOS ─────────────── */
+.screen{display:none;width:100vw;height:100vh;}
+.screen.on{display:flex;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--gap);}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:var(--gap);}
+.col{display:flex;flex-direction:column;gap:var(--gap);}
+/* .sep removida — não usada */
+
+/* ══════════════════════════════════════
+   BOTÕES
+   280×30px · Roboto Flex Bold 15px
+   cor_clara · drop-shadow 0 2px 0 #000
+   hover: escurece · active nav/sub: borda cor_clara 1px
+══════════════════════════════════════ */
+.btn{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--btn-w); height:var(--btn-h);
+  padding:0 10px;
+  font-family:var(--font); font-size:15px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.04em;
+  color:var(--clara);
+  box-shadow:0 2px 0 var(--shadow-color);
+  filter:var(--btn-shadow);
+  border:none; border-radius:3px;
+  cursor:pointer;
+  transition:filter .1s;
+  white-space:nowrap; flex-shrink:0;
+  mix-blend-mode:multiply;
+}
+.btn:hover  { filter:var(--btn-shadow) brightness(0.88); }
+.btn:active { filter:var(--btn-shadow) brightness(0.78); }
+.btn.outline{ background:rgba(255,255,255,0.12); }
+.btn.light  { background:rgba(255,255,255,0.18); border:none; }
+.btn.danger { background:rgba(160,30,30,0.65); }
+.btn.action { background:rgba(180,150,10,0.55); }
+/* .btn.next já coberto por .btn-clara acima */
+
+/* ══════════════════════════════════════
+   CAIXAS
+   280px larg · min-height 30px
+   inner-shadow 0 2px 0 #000
+   Rótulo externo: Roboto Flex Light 10px
+   cor_clara 50% opac · text-shadow 0 2px 0 #000
+══════════════════════════════════════ */
+.field{
+  display:flex; flex-direction:column; gap:2px;
+}
+.field-label{
+  font-family:var(--font); font-size:10px; font-weight:300;
+  color:rgba(242,242,233,0.50);
+  text-shadow:var(--lbl-shadow);
+  text-transform:uppercase; letter-spacing:.06em;
+  line-height:1.2;
+  text-align:center;     /* centraliza o título no eixo X da caixa */
+  width:var(--btn-w);    /* garante mesma largura da caixa */
+}
+.box{
+  width:var(--btn-w); min-height:var(--btn-h);
+  background:var(--ibg2);
+  border:none; border-radius:3px;
+  box-shadow:var(--box-inner);
+  padding:0 10px;
+  display:flex; align-items:center;
+  justify-content:center;   /* centraliza conteúdo horizontal */
+}
+.box-value{
+  font-family:var(--font); font-size:15px; font-weight:700;
+  color:var(--clara); line-height:1;
+  text-align:center;
+}
+.box-value.y  { color:var(--yellow); }
+/* .g removido — saldo agora usa .box-value padrão */
+.box-value.sm { font-size:13px; font-weight:400; }   /* Permanentes e Temporários: 13px Regular */
+.box-value.lg { font-size:17px; font-weight:700; }   /* Pontos Diários: 17px */
+/* Caixa mensagem: 3x altura = 90px, texto centralizado v+h */
+.box.box-msg {
+  height:90px;
+  min-height:90px;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+}
+.box-input{
+  width:100%; background:transparent; border:none;
+  color:var(--clara); font-family:var(--font);
+  font-size:15px; font-weight:700; padding:0;
+}
+.box-input::placeholder{ color:rgba(242,242,233,0.30); }
+.box-select{
+  width:100%; background:transparent; border:none;
+  color:var(--clara); font-family:var(--font);
+  font-size:15px; font-weight:700; padding:0; cursor:pointer;
+}
+.box-select option{ background:#2a2a22; }
+
+/* ── SIDEBAR ─────────────────── */
+.sidebar{
+  width:var(--sw); min-width:var(--sw);
+  background:transparent;
+  display:flex; flex-direction:column;
+  border-right:none; flex-shrink:0;
+  position:relative; z-index:3;
+}
+.sb-top   { padding:10px 10px 6px; display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
+
+.sb-nav   { padding:0 10px;        display:flex; flex-direction:column; gap:var(--gap); margin-top:20px; }
+.sb-sub   { padding:0 10px;        display:flex; flex-direction:column; gap:var(--gap); margin-top:30px; }
+.sb-footer{ margin-top:auto; padding:10px; display:flex; flex-direction:column; gap:var(--gap); }
+
+/* Nav / sub-botões — mesmo padrão btn + cor própria + borda ativa cor_clara */
+.nav-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--btn-w); height:var(--btn-h);
+  font-family:var(--font); font-size:15px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.04em;
+  color:var(--clara);
+  box-shadow:0 2px 0 var(--shadow-color);
+  filter:var(--btn-shadow);
+  border:none; border-radius:3px;
+  cursor:pointer;
+  transition:filter .1s, box-shadow .1s;
+  flex-shrink:0;
+  mix-blend-mode:multiply;
+}
+.nav-btn:hover  { filter:var(--btn-shadow) brightness(0.85); }
+/* ativo: borda cor_clara 1px (exceção mencionada pelo designer) */
+.nav-btn.active {
+  box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara);
+  filter:var(--btn-shadow) brightness(1.05);
+}
+
+.sub-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--btn-w); height:var(--btn-h);
+  font-family:var(--font); font-size:15px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.04em;
+  color:var(--clara);
+  box-shadow:0 2px 0 var(--shadow-color);
+  filter:var(--btn-shadow);
+  border:none; border-radius:3px;
+  cursor:pointer;
+  transition:filter .1s, box-shadow .1s;
+  flex-shrink:0;
+  mix-blend-mode:multiply;
+}
+.sub-btn:hover  { filter:var(--btn-shadow) brightness(0.85); }
+.sub-btn.active {
+  box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara);
+  filter:var(--btn-shadow) brightness(1.05);
+}
+
+/* ── MAIN AREA ───────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:transparent;}
+.main .list-row{ background:var(--list-row-bg, var(--c1)); }
+.cfg-main .list-row{ background:var(--csys); }
+
+/* ── BARRA DE TÍTULO ─────────────────────────
+   Topo do conteúdo em todas as telas do jogo
+   30px altura · cor_escura 10% · bordas arredondadas
+   texto Light 16px cor_clara · 10px margens
+──────────────────────────────────────────── */
+.title-bar{
+  height:30px;
+  min-height:30px;
+  margin:10px 10px 0 10px;
+  background:rgba(53,53,44,0.10);
+  border-radius:4px;
+  display:flex;
+  align-items:center;
+  padding:0 14px;
+  flex-shrink:0;
+}
+.title-bar-text{
+  font-family:var(--font);
+  font-size:16px;
+  font-weight:300;
+  color:var(--clara);
+  letter-spacing:0.04em;
+}
+/* Wrapper do conteúdo abaixo da barra */
+.main-content{
+  flex:1;
+  display:flex;
+  overflow:hidden;
+  margin-top:10px;
+}
+/* Configurações: mesmo padrão */
+.cfg-content{
+  flex:1;
+  display:flex;
+  overflow:hidden;
+  margin-top:10px;
+  padding:0 10px 10px 10px;
+  min-height:0;
+}
+
+/* ── LAYOUT EMPRESA ─────────────────────────── */
+.emp-layout{
+  display:flex;
+  gap:20px;
+  padding:10px;
+  align-items:flex-start;
+  overflow-y:auto;
+  flex:1;
+}
+.emp-col{
+  display:flex;
+  flex-direction:column;
+  gap:var(--gap);
+  flex-shrink:0;
+}
+/* Espaçamentos hierárquicos */
+.emp-gap-lg{ margin-top:20px; }
+.emp-gap-sm{ margin-top:10px; }
+
+/* Ficha lateral: ocupa toda a área direita da main */
+.ficha-panel{
+  flex:1;
+  display:flex;
+  background:rgba(242,242,233,0.10);
+  padding:10px;
+  gap:20px;
+  align-items:flex-start;
+  overflow-y:auto;
+  align-self:stretch;
+}
+/* Imagem quadrada da ficha */
+.ficha-sq-img{
+  width:250px; height:250px;
+  background:rgba(0,0,0,0.35);
+  border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(242,242,233,0.20); font-size:11px;
+  overflow:hidden; flex-shrink:0;
+}
+.ficha-sq-img img{ width:100%; height:100%; object-fit:cover; }
+
+/* Caixa interativa (input visível, sem transparência na base) */
+.box-input-field{
+  width:var(--btn-w); min-height:var(--btn-h);
+  background:rgba(53,53,44,0.40);
+  border:none; border-radius:3px;
+  box-shadow:var(--box-inner);
+  padding:0 10px;
+  display:flex; align-items:center;
+}
+/* ══ LISTAS ══════════════════════════════════════
+   Linhas: 500×30px · sem arredondamento
+   Cor = cor do botão da seção · texto cor_clara Regular
+   drop-shadow multiply 2px baixo 50% preto
+   hover: clareia · selected: borda 1px cor_clara
+   rolagem vertical quando ultrapassar tela
+══════════════════════════════════════════════ */
+.col-list{
+  width:380px; min-width:380px;
+  padding:10px;
+  display:flex; flex-direction:column; gap:5px;
+  overflow-y:auto;
+  border-right:none;
+  flex-shrink:0;
+}
+.col-list::-webkit-scrollbar,
+.col-ficha::-webkit-scrollbar,
+.col-extra::-webkit-scrollbar,
+.cfg-main::-webkit-scrollbar{ width:3px; }
+.col-list::-webkit-scrollbar-thumb,
+.col-ficha::-webkit-scrollbar-thumb,
+.col-extra::-webkit-scrollbar-thumb,
+.cfg-main::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.12); border-radius:2px; }
+
+.list-hdr{
+  display:flex; justify-content:space-between;
+  padding:0 4px 3px;
+  border-bottom:none;
+  margin-bottom:3px;
+  width:360px;
+}
+.list-hdr span{
+  font-family:var(--font); font-size:10px; font-weight:300;
+  color:rgba(242,242,233,0.50);
+  text-shadow:var(--lbl-shadow);
+  text-transform:uppercase; letter-spacing:.06em;
+}
+
+/* Cada linha da lista */
+.list-row{
+  display:flex; justify-content:space-between; align-items:center;
+  width:360px; height:30px;
+  padding:0 12px;
+  border-radius:0;
+  border:none;
+  cursor:pointer;
+  transition:filter .12s;
+  flex-shrink:0;
+  position:relative;
+}
+/* Linha selecionada: borda 1px cor_clara */
+.list-row.sel{
+  outline:1px solid var(--clara);
+  outline-offset:-1px;
+}
+/* Hover: clareia */
+.list-row:hover{ filter:brightness(1.30); }
+.fin-row:hover{ filter:none !important; }   /* histórico: sem hover */
+
+.r-name{
+  font-family:var(--font); font-size:15px; font-weight:400; /* Regular */
+  color:var(--clara);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.r-val{
+  font-family:var(--font); font-size:15px; font-weight:400; /* Regular */
+  color:var(--clara);
+  white-space:nowrap; margin-left:10px;
+}
+.col-ficha{
+  flex:1; padding:16px;
+  display:flex; flex-direction:column; gap:var(--gap);
+  overflow-y:auto;
+  background:rgba(242,242,233,0.10);  /* cor_clara 10% */
+  border-radius:0;
+}
+.col-extra{width:300px;min-width:300px;padding:12px 10px;display:flex;flex-direction:column;gap:var(--gap);border-left:1px solid var(--border);overflow-y:auto;flex-shrink:0;}
+.ficha-img{
+  width:var(--btn-w);
+  background:rgba(0,0,0,0.38);
+  border:none; border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,0.16); font-size:11px;
+  overflow:hidden; flex-shrink:0;
+}
+.ficha-img img{width:100%;height:100%;object-fit:cover;}
+
+/* ── HOME ────────────────────── */
+.home{display:flex;width:100%;height:100%;}
+.home-side{
+  width:var(--sw); background:transparent;
+  display:flex; flex-direction:column;
+  padding:10px; gap:var(--gap);
+  border-right:none;
+  position:relative; z-index:3;
+}
+.home-main{flex:1;display:flex;align-items:center;justify-content:center;}
+/* botões da home usam .btn diretamente */
+.hbtn{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--btn-w); height:var(--btn-h);
+  font-family:var(--font); font-size:15px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.04em;
+  color:var(--clara);
+  filter:var(--btn-shadow);
+  background:var(--csys);
+  box-shadow:0 2px 0 var(--shadow-color); border:none; border-radius:3px;
+  cursor:pointer; mix-blend-mode:multiply;
+  transition:filter .1s;
+  flex-shrink:0;
+}
+.hbtn:hover  { filter:var(--btn-shadow) brightness(0.85); }
+/* JOGAR: cor_clara bg, Extra Black 900, texto cor_escura, 40px */
+.hbtn.play{
+  background:var(--clara);
+  color:var(--bg);
+  font-weight:900;
+  font-size:16px;
+  height:40px;
+  box-shadow:0 2px 0 var(--shadow-color);
+  border:none;
+}
+
+/* ── CONFIG ──────────────────── */
+.cfg{display:flex;width:100%;height:100%;}
+.cfg-side{
+  width:var(--sw); background:transparent;
+  display:flex; flex-direction:column;
+  padding:10px; gap:var(--gap);
+  border-right:none;
+  position:relative; z-index:3;
+}
+/* botões de config usam mesmo padrão .btn/nav-btn */
+.cfg-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--btn-w); height:var(--btn-h);
+  font-family:var(--font); font-size:15px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.04em;
+  color:var(--clara);
+  filter:var(--btn-shadow);
+  background:rgba(255,255,255,0.05);
+  box-shadow:0 2px 0 var(--shadow-color); border:none; border-radius:3px;
+  cursor:pointer; mix-blend-mode:multiply;
+  transition:filter .1s, box-shadow .1s;
+  flex-shrink:0;
+}
+.cfg-btn:hover            { filter:var(--btn-shadow) brightness(0.85); }
+.cfg-btn.sel              { box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara); filter:var(--btn-shadow) brightness(1.05); }
+.cfg-btn.hl               { box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px rgba(255,255,255,0.24); }
+.cfg-btn.sub              { font-size:13px; color:rgba(242,242,233,0.65); }
+.cfg-btn.sub.sel          { color:var(--clara); border-color:var(--clara); }
+.cfg-main{
+  flex:1;
+  padding:0;
+  overflow-y:auto;
+  background:transparent;
+  display:flex;
+  flex-direction:column;
+}
+.cfg-title{
+  font-family:var(--font); font-size:10px; font-weight:300;
+  color:rgba(242,242,233,0.50); text-shadow:var(--lbl-shadow);
+  text-transform:uppercase; letter-spacing:.10em; margin-bottom:10px;
+}
+.cfg-sub{
+  font-family:var(--font); font-size:12px; font-weight:300;
+  color:rgba(242,242,233,0.40);
+  margin-bottom:12px; line-height:1.5;
+}
+
+/* ── SWATCH ──────────────────── */
+.swatch-row{ display:flex; align-items:center; gap:10px; }
+.swatch{ width:26px; height:26px; border-radius:3px; border:1px solid rgba(255,255,255,0.20); flex-shrink:0; }
+
+/* ── FOTO UPLOAD ─────────────── */
+.photo-box, .photo-box-sq{
+  background:var(--ibg); border:none; border-radius:4px;
+  width:300px; height:300px;
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(242,242,233,0.30); font-size:12px;
+  overflow:hidden; cursor:pointer; position:relative; flex-shrink:0;
+  box-shadow:var(--box-inner);
+}
+.photo-box img, .photo-box-sq img{
+  width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0;
+}
+/* ficha-sq-img padrão 250px nas fichas do jogo */
+.ficha-sq-img{
+  width:250px; height:250px;
+  background:rgba(0,0,0,0.35); border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,0.16); font-size:11px;
+  overflow:hidden; flex-shrink:0;
+}
+.ficha-sq-img img{ width:100%; height:100%; object-fit:cover; }
+
+/* Efeito de iluminação nos fundos cor_clara transparentes */
+.ficha-panel{
+  background: rgba(242,242,233,0.10);
+  background-image: radial-gradient(
+    ellipse at 30% 20%,
+    rgba(242,242,233,0.06) 0%,
+    transparent 60%
+  );
+}
+
+/* ── ADD / EDIT PAINEIS ──────── */
+.add-wrap{
+  display:flex;
+  gap:20px;
+  align-items:flex-start;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.add-col{
+  display:flex; flex-direction:column; gap:var(--gap);
+  width:var(--btn-w); min-width:var(--btn-w);
+  flex-shrink:0;
+  overflow-y:auto;
+}
+.add-list{
+  display:flex; flex-direction:column;
+  gap:5px;
+  width:380px; min-width:380px;
+  flex-shrink:0;
+  overflow-y:auto;
+}
+/* Ficha das telas de ADICIONAR: ocupa o restante, fundo padrão, toca rodapé e lateral */
+.add-right{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:var(--gap);
+  min-width:var(--btn-w);
+  background:rgba(242,242,233,0.10);
+  background-image:radial-gradient(ellipse at 30% 20%, rgba(242,242,233,0.06) 0%, transparent 60%);
+  padding:10px;
+  overflow-y:auto;
+  align-self:stretch;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ 4 CAMADAS DE FUNDO ══════════════════════ -->
+<div id="bg-layer" class="bg-layer"></div>
+<div class="sidebar-bg"></div>
+<div class="overlay"></div>
+<div class="content-overlay"></div>
+
+<div id="G" style="position:relative;">
+
+<!-- ══ HOME ══════════════════════════════════════════ -->
+<div class="screen on" id="s-home">
+<div class="home">
+  <div class="home-side">
+    <button class="hbtn play" onclick="toGame('msg')">JOGAR</button>
+    <div style="flex:1"></div>
+    <button class="hbtn" onclick="toCfg('salvar')">CONFIGURAÇÕES</button>
+    <button class="hbtn">SAIR</button>
+  </div>
+  <div class="home-main">
+    <svg id="Camada_1" style="width:72%;max-width:920px;height:auto" data-name="Camada 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2061.05 1164.65">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#Gradiente_sem_nome_102);
+      }
+
+      .cls-1, .cls-2 {
+        stroke: #7c7c7c;
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        stroke-linecap: round;
+        stroke-miterlimit: 10;
+        stroke-width: 30.06px;
+      }
+
+      .cls-4 {
+        fill: url(#Gradiente_sem_nome_2853-2);
+      }
+
+      .cls-5 {
+        fill: url(#Gradiente_sem_nome_2752);
+      }
+
+      .cls-6 {
+        fill: url(#Gradiente_sem_nome_2829);
+      }
+
+      .cls-7 {
+        fill: url(#Gradiente_sem_nome_2853);
+      }
+
+      .cls-8 {
+        fill: url(#Gradiente_sem_nome_2853-6);
+      }
+
+      .cls-9 {
+        opacity: .3;
+      }
+
+      .cls-10 {
+        fill: url(#Gradiente_sem_nome_2829-4);
+      }
+
+      .cls-11 {
+        mask: url(#mask);
+      }
+
+      .cls-12 {
+        fill: url(#Gradiente_sem_nome_2853-4);
+      }
+
+      .cls-13 {
+        fill: url(#Gradiente_sem_nome_2829-3);
+      }
+
+      .cls-14 {
+        fill: url(#Gradiente_sem_nome_2829-2);
+      }
+
+      .cls-2 {
+        fill: url(#Gradiente_sem_nome_24);
+      }
+
+      .cls-15 {
+        fill: #1d1d1b;
+        opacity: .2;
+      }
+
+      .cls-16 {
+        fill: url(#Gradiente_sem_nome_2829-6);
+      }
+
+      .cls-17 {
+        fill: url(#Gradiente_sem_nome_2853-5);
+      }
+
+      .cls-18 {
+        fill: url(#Gradiente_sem_nome_2853-3);
+      }
+
+      .cls-19 {
+        fill: url(#Gradiente_sem_nome_84);
+        opacity: .5;
+      }
+
+      .cls-20 {
+        fill: url(#Gradiente_sem_nome_2829-5);
+      }
+
+      .cls-3 {
+        fill: none;
+        stroke: #606060;
+      }
+
+      .cls-21 {
+        filter: url(#luminosity-noclip);
+      }
+    </style>
+    <filter id="luminosity-noclip" x="-2.22" y="772.72" width="2066" height="394" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-color="#fff" result="bg"/>
+      <feBlend in="SourceGraphic" in2="bg"/>
+    </filter>
+    <mask id="mask" x="-2.22" y="772.72" width="2066" height="394" maskUnits="userSpaceOnUse">
+      <g class="cls-21">
+        <image width="2066" height="394" transform="translate(-2.22 772.72)" xlink:href="data:image/png;base64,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"/>
+      </g>
+    </mask>
+    <linearGradient id="Gradiente_sem_nome_84" data-name="Gradiente sem nome 84" x1="1030.53" y1="778.64" x2="1030.53" y2="1062.24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d1d1b" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1d1d1b"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_2752" data-name="Gradiente sem nome 2752" x1="869.12" y1="802.41" x2="1100.12" y2="199.41" gradientTransform="translate(58.03 -86.64) rotate(5.35)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2d3026"/>
+      <stop offset=".34" stop-color="#30342b"/>
+      <stop offset=".76" stop-color="#3b423a"/>
+      <stop offset="1" stop-color="#444e46"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_2829" data-name="Gradiente sem nome 2829" x1="920.47" y1="-238.8" x2="554.47" y2="895.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#575756"/>
+      <stop offset="1" stop-color="#706f6f"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_2829-2" data-name="Gradiente sem nome 2829" x1="1106.25" y1="-178.85" x2="740.25" y2="955.15" xlink:href="#Gradiente_sem_nome_2829"/>
+    <linearGradient id="Gradiente_sem_nome_2829-3" data-name="Gradiente sem nome 2829" x1="1443.3" y1="-70.06" x2="1077.3" y2="1063.94" xlink:href="#Gradiente_sem_nome_2829"/>
+    <linearGradient id="Gradiente_sem_nome_2829-4" data-name="Gradiente sem nome 2829" x1="1185.2" y1="-153.36" x2="819.2" y2="980.64" xlink:href="#Gradiente_sem_nome_2829"/>
+    <linearGradient id="Gradiente_sem_nome_2829-5" data-name="Gradiente sem nome 2829" x1="790.37" y1="-280.8" x2="424.37" y2="853.2" xlink:href="#Gradiente_sem_nome_2829"/>
+    <linearGradient id="Gradiente_sem_nome_2829-6" data-name="Gradiente sem nome 2829" x1="1304.63" y1="-114.82" x2="938.63" y2="1019.18" xlink:href="#Gradiente_sem_nome_2829"/>
+    <linearGradient id="Gradiente_sem_nome_2853" data-name="Gradiente sem nome 2853" x1="308.67" y1="1154.07" x2="911.67" y2="26.07" gradientUnits="userSpaceOnUse">
+      <stop offset=".09" stop-color="#c6c6c6"/>
+      <stop offset=".58" stop-color="#e0e0e0"/>
+      <stop offset=".91" stop-color="#ededed"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_2853-2" data-name="Gradiente sem nome 2853" x1="505.96" y1="1259.54" x2="1108.96" y2="131.54" xlink:href="#Gradiente_sem_nome_2853"/>
+    <linearGradient id="Gradiente_sem_nome_2853-3" data-name="Gradiente sem nome 2853" x1="786" y1="1409.24" x2="1389" y2="281.24" xlink:href="#Gradiente_sem_nome_2853"/>
+    <linearGradient id="Gradiente_sem_nome_2853-4" data-name="Gradiente sem nome 2853" x1="518.54" y1="1266.26" x2="1121.54" y2="138.26" xlink:href="#Gradiente_sem_nome_2853"/>
+    <linearGradient id="Gradiente_sem_nome_2853-5" data-name="Gradiente sem nome 2853" x1="240.25" y1="1117.49" x2="843.25" y2="-10.51" xlink:href="#Gradiente_sem_nome_2853"/>
+    <linearGradient id="Gradiente_sem_nome_2853-6" data-name="Gradiente sem nome 2853" x1="669.46" y1="1346.94" x2="1272.46" y2="218.94" xlink:href="#Gradiente_sem_nome_2853"/>
+    <linearGradient id="Gradiente_sem_nome_24" data-name="Gradiente sem nome 24" x1="-465.95" y1="1458.71" x2="4273.05" y2="-698.64" gradientUnits="userSpaceOnUse">
+      <stop offset=".09" stop-color="#ffed00"/>
+      <stop offset=".23" stop-color="#feec03"/>
+      <stop offset=".91" stop-color="#fcea10"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_102" data-name="Gradiente sem nome 102" x1="1891.43" y1="366.03" x2="1936.07" y2="366.03" gradientUnits="userSpaceOnUse">
+      <stop offset=".09" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".91" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g class="cls-11">
+    <path class="cls-19" d="M1829.08,775.18L19.59,851.45c-10.82,0-19.59,2.63-19.59,5.87l78.03,301.45c0,3.24,8.77,5.87,19.59,5.87l1629.73-56.78c6.44,0,12.48-.95,16.13-2.54l310.65-146.63c9.22-4.01,9.22-9.32,0-13.33l-208.92-167.64c-3.66-1.59-9.69-2.54-16.13-2.54ZM1920.76,946.71c-30.05,0-54.41-7.31-54.41-16.32s24.36-16.32,54.41-16.32,54.41,7.31,54.41,16.32-24.36,16.32-54.41,16.32Z"/>
+  </g>
+  <g>
+    <path class="cls-3" d="M1917.05,679.98c133.43,384.37-7.89,262.74-7.89,262.74,0,0-377.19-387.55-107.08-744.83,184.44-243.96,154.31-40.76,116.64,112.68-17.49,71.27-36.61,131.79-36.61,131.79"/>
+    <rect class="cls-5" x="155.4" y="327.16" width="1600" height="500" transform="translate(-49.69 91.68) rotate(-5.35)"/>
+    <g>
+      <path class="cls-6" d="M710.94,469.26c2.34-2.57,3.94-6.11,4.77-10.61.83-4.5.97-9.74.41-15.73-.49-5.26-1.54-9.69-3.13-13.3-1.6-3.61-3.7-6.32-6.31-8.14-2.61-1.82-5.75-2.55-9.42-2.21l-10.12.95,5.09,54.32,9.02-.85c4.1-.38,7.33-1.86,9.68-4.44Z"/>
+      <polygon class="cls-14" points="811.5 697.82 841.55 695 822.11 647.82 811.5 697.82"/>
+      <path class="cls-13" d="M1228.44,593.55c-2.61-1.82-5.75-2.55-9.42-2.21l-10.12.95,5.09,54.32,9.02-.85c4.1-.38,7.33-1.86,9.68-4.44,2.34-2.57,3.94-6.11,4.77-10.61.83-4.5.97-9.74.41-15.73-.49-5.26-1.54-9.69-3.13-13.3-1.6-3.61-3.7-6.32-6.31-8.14Z"/>
+      <path class="cls-10" d="M1652.93,11.62L28.01,163.92c-11.04,1.04-19.16,10.79-18.13,21.79l89.59,955.81c1.03,11,10.82,19.07,21.86,18.04l1624.92-152.3c6.58-.62,12.43-4.42,15.66-10.16l279.09-496.87c8.14-14.49,6.45-32.46-4.24-45.19L1670.21,18.69c-4.24-5.04-10.7-7.69-17.28-7.07ZM1111.98,499.29l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.29-7.53,1.68,17.96-1.76.16c-1.03.1-2.12.24-3.29.42-1.17.19-2.22.43-3.15.74-.93.31-1.68.6-2.25.87-.57.27-.83.63-.79,1.07l4.23,45.12,33.44-3.13-4.23-45.12c-.04-.44-.37-.74-.97-.9-.61-.16-1.4-.31-2.37-.44-.98-.13-2.01-.18-3.12-.15-1.11.03-2.25.1-3.42.21l-1.76.16-1.68-17.96,80.29-7.53,1.68,17.96-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.35,3.39-2.05,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.24,6.1,1.86.86,4.17,1.16,6.96.89l2.2-.21,1.68,17.96-80.29,7.53-1.68-17.96,1.76-.16c1.17-.11,2.31-.25,3.4-.43,1.09-.18,2.1-.42,3.04-.73.93-.31,1.68-.6,2.25-.87.56-.27.83-.63.79-1.07l-4.66-49.72-33.44,3.13,4.66,49.72c.04.44.36.74.97.9.6.16,1.4.31,2.37.44.97.13,2.05.18,3.23.14,1.18-.03,2.28-.1,3.31-.2l1.76-.16,1.68,17.96-80.29,7.53-1.68-17.96ZM486.14,557.95l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47-133.31,12.49-1.68-17.96ZM308.92,435.79l81.61-7.65,1.68,17.96-3.52.33c-1.32.12-2.71.33-4.16.61-1.45.28-2.64.62-3.57,1-.93.38-1.36.87-1.31,1.45l37.46,93.14,19.68-96.73c-.08-.88-.63-1.56-1.63-2.06-1.01-.49-2.26-.82-3.75-.97-1.5-.15-2.9-.17-4.22-.05l-2.86.27-1.68-17.96,43.56-4.08,1.68,17.96-.88.08c-2.79.26-4.82,1.11-6.09,2.56-1.27,1.45-2.32,4.05-3.15,7.81l-27.59,131.85-55,5.15-53.02-127.61c-.97-2.41-2.29-3.95-3.98-4.6-1.69-.65-3.85-.85-6.49-.61l-1.1.1-1.68-17.96ZM183.44,586.32l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47-133.31,12.49-1.68-17.96ZM393.06,666.99l-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.35,3.39-2.05,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.24,6.1,1.86.86,4.17,1.16,6.96.89l2.2-.21,1.68,17.96-80.29,7.53-1.68-17.96,1.76-.16c1.17-.11,2.31-.25,3.4-.43,1.09-.18,2.1-.42,3.04-.73.93-.31,1.68-.6,2.25-.87.56-.27.83-.63.79-1.07l-4.66-49.72-33.44,3.13,4.66,49.72c.04.44.36.74.97.9.6.17,1.4.31,2.37.44.97.13,2.05.18,3.23.14,1.18-.03,2.28-.1,3.31-.2l1.76-.16,1.68,17.96-80.29,7.53-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.29-7.53,1.68,17.96-1.76.16c-1.03.1-2.12.24-3.29.42-1.17.19-2.22.43-3.15.74-.93.31-1.68.6-2.25.87-.57.27-.83.63-.79,1.07l4.23,45.12,33.44-3.13-4.23-45.12c-.04-.44-.37-.74-.97-.9-.61-.16-1.4-.31-2.37-.44-.98-.13-2.01-.18-3.12-.15-1.11.03-2.25.1-3.42.21l-1.76.16-1.68-17.96,80.29-7.53,1.68,17.96ZM571.38,789.04l-82.27,7.71-1.68-17.96,3.3-.31c1.76-.16,3.44-.39,5.04-.69,1.6-.3,2.89-.68,3.89-1.14.99-.46,1.47-.91,1.43-1.35l-11.22-27.23-42.38,3.97-5.74,27.05c.07.73.65,1.38,1.73,1.94,1.09.56,2.42.92,3.98,1.06,1.57.15,3.23.14,4.99-.03l2.64-.25,1.68,17.96-43.78,4.1-1.68-17.96,1.1-.1c2.49-.23,4.37-1.07,5.64-2.52,1.27-1.45,2.25-4.04,2.93-7.79l28.69-131.95,54.78-5.13,54.11,127.51c.95,2.27,2.27,3.76,3.97,4.49,1.69.72,3.79.97,6.28.74l.88-.08,1.68,17.96ZM703.37,751.81c-3.83,8.83-10.04,16.04-18.61,21.63-8.57,5.59-19.61,9.02-33.1,10.28-8.65.81-16.95.3-24.89-1.53-7.94-1.83-15.24-5.53-21.9-11.1-1.26-1.05-2.47-2.22-3.66-3.44l-.79,18.66-20.24,1.9-4.62-49.28,25.08-2.35c3.26,6.32,7.29,11.51,12.11,15.55,4.82,4.04,10.04,6.94,15.68,8.69,5.64,1.76,11.1,2.39,16.38,1.89,4.25-.4,7.72-1.28,10.41-2.63,2.68-1.36,4.62-3.19,5.81-5.52,1.19-2.32,1.63-5.09,1.33-8.3-.26-2.77-1.32-5.03-3.19-6.77-1.87-1.74-4.52-3.22-7.96-4.45-3.44-1.22-7.62-2.34-12.52-3.36-4.9-1.01-10.52-2.18-16.86-3.5-5.74-1.23-11.33-2.91-16.78-5.06-5.45-2.14-10.46-5.02-15.01-8.65-4.56-3.62-8.32-8.24-11.28-13.86-2.97-5.61-4.83-12.51-5.6-20.69-1.01-10.8.74-20.14,5.25-28,4.51-7.86,10.92-14.1,19.22-18.71,8.3-4.61,17.5-7.39,27.62-8.33,8.94-.84,16.72-.39,23.32,1.35,6.6,1.74,12.31,5.11,17.15,10.1.05.05.09.1.13.15l.96-13.29,19.14-1.79,3.9,41.62-22.88,2.14c-1.93-4.83-4.6-8.77-7.99-11.85-3.39-3.07-7.19-5.25-11.38-6.56-4.19-1.3-8.71-1.73-13.55-1.27-3.82.36-6.96,1.17-9.42,2.43-2.47,1.26-4.25,2.87-5.32,4.81-1.08,1.94-1.49,4.23-1.24,6.86.26,2.77,1.32,5.03,3.19,6.77,1.86,1.74,4.4,3.12,7.6,4.15,3.2,1.03,6.95,1.89,11.23,2.59,4.28.7,8.98,1.48,14.09,2.33,6.76,1.13,13.16,2.71,19.19,4.72,6.03,2.01,11.5,4.74,16.41,8.18,4.91,3.44,8.91,7.89,12.01,13.35,3.1,5.45,5.03,12.27,5.8,20.45,1.03,10.95-.38,20.84-4.21,29.67ZM698.74,536.81c.46.18,1.1.34,1.93.48.82.14,1.72.21,2.68.19.96-.01,1.95-.07,2.98-.17l1.98-.19,1.68,17.96-78.97,7.4-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,90.85-8.52c13.64-1.28,25.28-.53,34.94,2.25,9.65,2.78,17.22,7.3,22.69,13.56,5.47,6.27,8.63,14,9.5,23.19.93,9.93-.68,18.81-4.83,26.64-3.28,6.19-8.21,11.45-14.76,15.78l25.94,44.27c.88,1.54,1.77,2.71,2.66,3.51.89.8,1.79,1.34,2.7,1.62.91.28,1.96.37,3.13.26l1.76-.16,1.68,17.96-60.05,5.63-29.71-59.53-8.86.83,3.9,41.62c.04.44.29.75.75.92ZM931.05,755.33l-82.27,7.71-1.68-17.96,3.3-.31c1.76-.16,3.44-.39,5.04-.69,1.6-.3,2.89-.68,3.89-1.14.99-.46,1.47-.91,1.43-1.35l-11.22-27.23-42.38,3.97-5.74,27.05c.07.73.65,1.38,1.73,1.94,1.09.56,2.42.92,3.98,1.06,1.57.15,3.23.14,4.99-.03l2.64-.25,1.68,17.96-43.78,4.1-1.68-17.96,1.1-.1c2.49-.23,4.37-1.07,5.64-2.52,1.27-1.45,2.25-4.04,2.93-7.79l28.69-131.95,54.78-5.13,54.11,127.51c.95,2.27,2.27,3.76,3.97,4.49,1.69.72,3.79.97,6.28.74l.88-.08,1.68,17.96ZM927.43,395.94l-.88.08c-1.47.14-2.84.49-4.12,1.05-1.28.56-2.48,1.56-3.6,2.99-1.12,1.43-2.23,3.45-3.32,6.06l-27.74,66.27,3.71,39.61c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.1,1.16,6.74.91l3.08-.29,1.68,17.96-81.83,7.67-1.68-17.96,3.08-.29c2.64-.25,4.79-.96,6.46-2.15,1.66-1.18,2.35-3.39,2.04-6.6l-3.85-41.07-42.16-61.56c-1.2-1.8-2.32-3.06-3.35-3.77-1.03-.71-2.1-1.09-3.21-1.14-1.11-.04-2.41,0-3.87.14l-1.1.1-1.68-17.96,80.73-7.57,1.68,17.96-3.52.33c-1.62.15-3.15.37-4.6.65-1.45.28-2.57.61-3.35.98-.78.37-1.14.85-1.09,1.43l30.35,45.14,19.97-48.09c-.08-.88-.63-1.56-1.64-2.06-1.01-.49-2.3-.81-3.86-.96-1.57-.15-3.31-.13-5.21.05l-2.42.23-1.68-17.96,45.32-4.25,1.68,17.96ZM937.74,432.54l-5.17-55.2,156.63-14.68,5.17,55.2-24.42,2.29-4.14-25.24c-.39-2.61-1.42-4.54-3.09-5.79-1.67-1.24-4.07-1.94-7.19-2.09-3.12-.15-7.18,0-12.16.48l-1.98.19,10.24,109.3c.3,3.21,1.34,5.25,3.12,6.11,1.78.87,4.07,1.17,6.85.9l3.08-.29,1.68,17.96-81.83,7.67-1.68-17.96,3.08-.29c2.78-.26,4.97-.98,6.57-2.16,1.59-1.18,2.24-3.38,1.93-6.59l-10.24-109.3-1.98.19c-4.84.45-8.82,1.05-11.93,1.78-3.11.73-5.37,1.87-6.78,3.4-1.41,1.53-2.07,3.62-1.96,6.26l.62,25.57-24.42,2.29ZM1131.08,654.5c-4.43,8-11.22,14.46-20.38,19.37-9.16,4.91-20.33,7.98-33.53,9.22l-20.02,1.88,3.55,37.89c.04.44.33.74.86.91.53.17,1.25.33,2.15.46.9.14,1.87.19,2.9.17,1.03-.02,2.06-.08,3.09-.18l5.28-.49,1.68,17.96-82.93,7.77-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,89.97-8.43c19.94-1.87,35.76.74,47.45,7.82,11.68,7.08,18.24,18.22,19.66,33.4.99,10.51-.74,19.77-5.16,27.77ZM1314.47,719.39l-60.05,5.63-29.71-59.53-8.86.83,3.9,41.62c.04.44.29.75.75.92.46.18,1.1.34,1.93.48.82.14,1.72.21,2.68.19.96-.01,1.95-.07,2.98-.17l1.98-.19,1.68,17.96-78.97,7.4-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,90.85-8.52c13.64-1.28,25.28-.53,34.94,2.25,9.65,2.78,17.22,7.3,22.69,13.56,5.47,6.27,8.63,14,9.5,23.2.93,9.93-.68,18.81-4.83,26.64-3.28,6.19-8.21,11.45-14.76,15.78l25.94,44.27c.88,1.54,1.77,2.71,2.66,3.51.89.8,1.79,1.34,2.7,1.62.91.28,1.96.37,3.13.26l1.76-.16,1.68,17.96ZM1292.8,482.34l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.51-7.55,1.68,17.96-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.34,3.39-2.04,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.18,1.16,6.96.89l2.2-.21,1.68,17.96-80.51,7.55-1.68-17.96ZM1390.89,573.47l-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.34,3.39-2.04,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.18,1.16,6.96.89l2.2-.21,1.68,17.96-80.51,7.55-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.51-7.55,1.68,17.96ZM1542.9,674.12c-4,8.63-9.86,15.58-17.57,20.87-7.72,5.29-17.59,8.5-29.61,9.63s-22.91.23-33.09-2.64c-10.18-2.87-19.2-7.52-27.05-13.93-7.85-6.41-14.21-14.32-19.09-23.73-4.88-9.41-7.88-20.11-9-32.08-1.14-12.12-.11-23.26,3.08-33.43,3.19-10.17,8.01-19.09,14.47-26.77,6.45-7.68,14.16-13.85,23.12-18.52,8.96-4.67,18.64-7.49,29.05-8.47,10.56-.99,19.25.18,26.07,3.52,5.56,2.72,10.29,6.46,14.22,11.2l.39-16.32,21.34-2,4.76,50.82-25.3,2.37c-2.5-6.1-5.17-11.37-8.03-15.82-2.86-4.44-6.06-7.79-9.6-10.04-3.54-2.24-7.73-3.14-12.57-2.69-4.69.44-8.63,2.21-11.82,5.31-3.19,3.1-5.64,7.27-7.37,12.51-1.73,5.24-2.77,11.5-3.13,18.74-.36,7.25-.12,15.26.7,24.02.88,9.35,2.23,17.54,4.08,24.59,1.84,7.05,4.17,12.94,6.98,17.69,2.81,4.75,6.21,8.22,10.19,10.42,3.98,2.21,8.53,3.07,13.67,2.59,5.86-.55,10.88-2.68,15.05-6.38,4.16-3.7,7.47-8.69,9.92-14.96,2.44-6.27,3.96-13.41,4.54-21.42l19.18,5.72c-1.06,10.85-3.58,20.59-7.58,29.21ZM1527.09,339.74l-2.2.21c-1.76.16-3.36.54-4.78,1.11-1.43.58-2.49,1.45-3.19,2.62-.7,1.17-.95,2.85-.75,5.04l12.15,129.67-53.9,5.05-68.37-123.39,10.07,107.42c.04.44.64.86,1.78,1.27,1.15.41,2.58.72,4.3.92,1.72.21,3.53.22,5.44.04l2.64-.25,1.68,17.96-47.3,4.43-1.68-17.96,2.2-.21c1.9-.18,3.53-.62,4.87-1.34,1.34-.71,2.35-1.8,3.02-3.27.67-1.46.92-3.21.73-5.26l-9.63-102.73c-.21-2.19-.76-3.79-1.67-4.81-.91-1.02-2.08-1.68-3.52-1.99-1.44-.31-3.11-.37-5.01-.19l-2.2.21-1.68-17.96,82.93-7.77,47.83,91.26-6.9-73.67c-.05-.58-.65-1.04-1.79-1.38-1.14-.33-2.57-.6-4.29-.81-1.72-.21-3.54-.22-5.44-.04l-2.64.25-1.68-17.96,47.3-4.43,1.68,17.96ZM1699.43,683.31l-133.31,12.49-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47ZM1702.95,399.93l-1.54.14c-2.06.19-3.73.87-5.03,2.02-1.3,1.15-1.8,3.34-1.49,6.55l2.89,30.88c-2.07,3.14-5.13,6.41-9.18,9.81-4.05,3.4-8.93,6.58-14.64,9.55-5.71,2.97-12.1,5.52-19.14,7.65-7.05,2.13-14.53,3.57-22.45,4.31-12.32,1.15-23.68.3-34.08-2.55-10.4-2.85-19.6-7.44-27.59-13.77-7.99-6.32-14.39-14.19-19.19-23.61-4.8-9.42-7.77-20.19-8.91-32.31-1.09-11.68-.09-22.6,3.03-32.77,3.12-10.16,8-19.16,14.67-27.01,6.66-7.84,14.72-14.16,24.19-18.95,9.46-4.79,19.99-7.73,31.57-8.81,11.14-1.04,20.31.08,27.5,3.39,6,2.76,11.06,6.6,15.2,11.48l.4-16.7,21.34-2,4.76,50.82-25.3,2.37c-2.5-6.1-5.28-11.36-8.36-15.79-3.08-4.42-6.64-7.74-10.7-9.93-4.05-2.2-8.94-3.03-14.66-2.49-5.14.48-9.44,2.29-12.92,5.41-3.48,3.13-6.23,7.32-8.25,12.59-2.02,5.27-3.28,11.54-3.79,18.81-.5,7.27-.34,15.28.48,24.04.93,9.93,2.36,18.49,4.29,25.67,1.93,7.19,4.33,13.04,7.19,17.56,2.86,4.52,6.06,7.79,9.58,9.82,3.52,2.03,7.26,2.86,11.22,2.48,2.05-.19,3.83-.61,5.32-1.27,1.49-.65,2.82-1.44,3.99-2.36,1.17-.92,2.16-1.86,2.95-2.82l-2.69-28.69c-.3-3.21-1.35-5.25-3.13-6.11-1.78-.86-4.14-1.16-7.07-.88l-1.98.19-1.68-17.96,71.49-6.7,1.68,17.96ZM1893.05,547.11c-30.68,2.88-57.87-19.56-60.74-50.11-2.86-30.55,19.69-57.64,50.37-60.52,30.68-2.88,57.87,19.56,60.74,50.11,2.86,30.55-19.69,57.64-50.37,60.52Z"/>
+      <polygon class="cls-20" points="451.83 731.53 481.88 728.71 462.44 681.53 451.83 731.53"/>
+      <path class="cls-16" d="M1068.01,609.03c-3.4-1.59-7.23-2.19-11.49-1.8l-6.6.62,5.32,56.73,5.94-.56c4.4-.41,8.15-1.79,11.26-4.15,3.11-2.35,5.41-5.77,6.92-10.26,1.5-4.48,1.94-10.09,1.31-16.8-.62-6.57-2.03-11.78-4.24-15.62-2.21-3.84-5.02-6.56-8.42-8.16Z"/>
+    </g>
+    <g>
+      <g>
+        <path class="cls-7" d="M705.64,457.73c2.34-2.57,3.94-6.11,4.77-10.61.83-4.5.97-9.74.41-15.73-.49-5.26-1.54-9.69-3.13-13.3-1.6-3.61-3.7-6.32-6.31-8.14-2.61-1.82-5.75-2.55-9.42-2.21l-10.12.95,5.09,54.32,9.02-.85c4.1-.38,7.33-1.86,9.68-4.44Z"/>
+        <polygon class="cls-4" points="806.2 686.28 836.25 683.47 816.81 636.28 806.2 686.28"/>
+        <path class="cls-18" d="M1223.15,582.02c-2.61-1.82-5.75-2.55-9.42-2.21l-10.12.95,5.09,54.32,9.02-.85c4.1-.38,7.33-1.86,9.68-4.44,2.34-2.57,3.94-6.11,4.77-10.61.83-4.5.97-9.74.41-15.73-.49-5.26-1.54-9.69-3.13-13.3-1.6-3.61-3.7-6.32-6.31-8.14Z"/>
+        <path class="cls-12" d="M1647.64.09L22.71,152.39c-11.04,1.04-19.16,10.79-18.13,21.79l89.59,955.81c1.03,11,10.82,19.07,21.86,18.04l1624.92-152.3c6.58-.62,12.43-4.42,15.66-10.16l279.09-496.87c8.14-14.49,6.45-32.46-4.24-45.19L1664.91,7.16c-4.24-5.04-10.7-7.69-17.28-7.07ZM1106.68,487.76l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.29-7.53,1.68,17.96-1.76.16c-1.03.1-2.12.24-3.29.42-1.17.19-2.22.43-3.15.74-.93.31-1.68.6-2.25.87-.57.27-.83.63-.79,1.07l4.23,45.12,33.44-3.13-4.23-45.12c-.04-.44-.37-.74-.97-.9-.61-.16-1.4-.31-2.37-.44-.98-.13-2.01-.18-3.12-.15-1.11.03-2.25.1-3.42.21l-1.76.16-1.68-17.96,80.29-7.53,1.68,17.96-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.35,3.39-2.05,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.24,6.1,1.86.86,4.17,1.16,6.96.89l2.2-.21,1.68,17.96-80.29,7.53-1.68-17.96,1.76-.16c1.17-.11,2.31-.25,3.4-.43,1.09-.18,2.1-.42,3.04-.73.93-.31,1.68-.6,2.25-.87.56-.27.83-.63.79-1.07l-4.66-49.72-33.44,3.13,4.66,49.72c.04.44.36.74.97.9.6.16,1.4.31,2.37.44.97.13,2.05.18,3.23.14,1.18-.03,2.28-.1,3.31-.2l1.76-.16,1.68,17.96-80.29,7.53-1.68-17.96ZM480.84,546.42l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47-133.31,12.49-1.68-17.96ZM303.62,424.26l81.61-7.65,1.68,17.96-3.52.33c-1.32.12-2.71.33-4.16.61-1.45.28-2.64.62-3.57,1-.93.38-1.36.87-1.31,1.45l37.46,93.14,19.68-96.73c-.08-.88-.63-1.56-1.63-2.06-1.01-.49-2.26-.82-3.75-.97-1.5-.15-2.9-.17-4.22-.05l-2.86.27-1.68-17.96,43.56-4.08,1.68,17.96-.88.08c-2.79.26-4.82,1.11-6.09,2.56-1.27,1.45-2.32,4.05-3.15,7.81l-27.59,131.85-55,5.15-53.02-127.61c-.97-2.41-2.29-3.95-3.98-4.6-1.69-.65-3.85-.85-6.49-.61l-1.1.1-1.68-17.96ZM178.14,574.79l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47-133.31,12.49-1.68-17.96ZM387.76,655.46l-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.35,3.39-2.05,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.24,6.1,1.86.86,4.17,1.16,6.96.89l2.2-.21,1.68,17.96-80.29,7.53-1.68-17.96,1.76-.16c1.17-.11,2.31-.25,3.4-.43,1.09-.18,2.1-.42,3.04-.73.93-.31,1.68-.6,2.25-.87.56-.27.83-.63.79-1.07l-4.66-49.72-33.44,3.13,4.66,49.72c.04.44.36.74.97.9.6.17,1.4.31,2.37.44.97.13,2.05.18,3.23.14,1.18-.03,2.28-.1,3.31-.2l1.76-.16,1.68,17.96-80.29,7.53-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.29-7.53,1.68,17.96-1.76.16c-1.03.1-2.12.24-3.29.42-1.17.19-2.22.43-3.15.74-.93.31-1.68.6-2.25.87-.57.27-.83.63-.79,1.07l4.23,45.12,33.44-3.13-4.23-45.12c-.04-.44-.37-.74-.97-.9-.61-.16-1.4-.31-2.37-.44-.98-.13-2.01-.18-3.12-.15-1.11.03-2.25.1-3.42.21l-1.76.16-1.68-17.96,80.29-7.53,1.68,17.96ZM566.08,777.51l-82.27,7.71-1.68-17.96,3.3-.31c1.76-.16,3.44-.39,5.04-.69,1.6-.3,2.89-.68,3.89-1.14.99-.46,1.47-.91,1.43-1.35l-11.22-27.23-42.38,3.97-5.74,27.05c.07.73.65,1.38,1.73,1.94,1.09.56,2.42.92,3.98,1.06,1.57.15,3.23.14,4.99-.03l2.64-.25,1.68,17.96-43.78,4.1-1.68-17.96,1.1-.1c2.49-.23,4.37-1.07,5.64-2.52,1.27-1.45,2.25-4.04,2.93-7.79l28.69-131.95,54.78-5.13,54.11,127.51c.95,2.27,2.27,3.76,3.97,4.49,1.69.72,3.79.97,6.28.74l.88-.08,1.68,17.96ZM698.07,740.28c-3.83,8.83-10.04,16.04-18.61,21.63-8.57,5.59-19.61,9.02-33.1,10.28-8.65.81-16.95.3-24.89-1.53-7.94-1.83-15.24-5.53-21.9-11.1-1.26-1.05-2.47-2.22-3.66-3.44l-.79,18.66-20.24,1.9-4.62-49.28,25.08-2.35c3.26,6.32,7.29,11.51,12.11,15.55,4.82,4.04,10.04,6.94,15.68,8.69,5.64,1.76,11.1,2.39,16.38,1.89,4.25-.4,7.72-1.28,10.41-2.63,2.68-1.36,4.62-3.19,5.81-5.52,1.19-2.32,1.63-5.09,1.33-8.3-.26-2.77-1.32-5.03-3.19-6.77-1.87-1.74-4.52-3.22-7.96-4.45-3.44-1.22-7.62-2.34-12.52-3.36-4.9-1.01-10.52-2.18-16.86-3.5-5.74-1.23-11.33-2.91-16.78-5.06-5.45-2.14-10.46-5.02-15.01-8.65-4.56-3.62-8.32-8.24-11.28-13.86-2.97-5.61-4.83-12.51-5.6-20.69-1.01-10.8.74-20.14,5.25-28,4.51-7.86,10.92-14.1,19.22-18.71,8.3-4.61,17.5-7.39,27.62-8.33,8.94-.84,16.72-.39,23.32,1.35,6.6,1.74,12.31,5.11,17.15,10.1.05.05.09.1.13.15l.96-13.29,19.14-1.79,3.9,41.62-22.88,2.14c-1.93-4.83-4.6-8.77-7.99-11.85-3.39-3.07-7.19-5.25-11.38-6.56-4.19-1.3-8.71-1.73-13.55-1.27-3.82.36-6.96,1.17-9.42,2.43-2.47,1.26-4.25,2.87-5.32,4.81-1.08,1.94-1.49,4.23-1.24,6.86.26,2.77,1.32,5.03,3.19,6.77,1.86,1.74,4.4,3.12,7.6,4.15,3.2,1.03,6.95,1.89,11.23,2.59,4.28.7,8.98,1.48,14.09,2.33,6.76,1.13,13.16,2.71,19.19,4.72,6.03,2.01,11.5,4.74,16.41,8.18,4.91,3.44,8.91,7.89,12.01,13.35,3.1,5.45,5.03,12.27,5.8,20.45,1.03,10.95-.38,20.84-4.21,29.67ZM693.44,525.27c.46.18,1.1.34,1.93.48.82.14,1.72.21,2.68.19.96-.01,1.95-.07,2.98-.17l1.98-.19,1.68,17.96-78.97,7.4-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,90.85-8.52c13.64-1.28,25.28-.53,34.94,2.25,9.65,2.78,17.22,7.3,22.69,13.56,5.47,6.27,8.63,14,9.5,23.19.93,9.93-.68,18.81-4.83,26.64-3.28,6.19-8.21,11.45-14.76,15.78l25.94,44.27c.88,1.54,1.77,2.71,2.66,3.51.89.8,1.79,1.34,2.7,1.62.91.28,1.96.37,3.13.26l1.76-.16,1.68,17.96-60.05,5.63-29.71-59.53-8.86.83,3.9,41.62c.04.44.29.75.75.92ZM925.75,743.8l-82.27,7.71-1.68-17.96,3.3-.31c1.76-.16,3.44-.39,5.04-.69,1.6-.3,2.89-.68,3.89-1.14.99-.46,1.47-.91,1.43-1.35l-11.22-27.23-42.38,3.97-5.74,27.05c.07.73.65,1.38,1.73,1.94,1.09.56,2.42.92,3.98,1.06,1.57.15,3.23.14,4.99-.03l2.64-.25,1.68,17.96-43.78,4.1-1.68-17.96,1.1-.1c2.49-.23,4.37-1.07,5.64-2.52,1.27-1.45,2.25-4.04,2.93-7.79l28.69-131.95,54.78-5.13,54.11,127.51c.95,2.27,2.27,3.76,3.97,4.49,1.69.72,3.79.97,6.28.74l.88-.08,1.68,17.96ZM922.13,384.41l-.88.08c-1.47.14-2.84.49-4.12,1.05-1.28.56-2.48,1.56-3.6,2.99-1.12,1.43-2.23,3.45-3.32,6.06l-27.74,66.27,3.71,39.61c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.1,1.16,6.74.91l3.08-.29,1.68,17.96-81.83,7.67-1.68-17.96,3.08-.29c2.64-.25,4.79-.96,6.46-2.15,1.66-1.18,2.35-3.39,2.04-6.6l-3.85-41.07-42.16-61.56c-1.2-1.8-2.32-3.06-3.35-3.77-1.03-.71-2.1-1.09-3.21-1.14-1.11-.04-2.41,0-3.87.14l-1.1.1-1.68-17.96,80.73-7.57,1.68,17.96-3.52.33c-1.62.15-3.15.37-4.6.65-1.45.28-2.57.61-3.35.98-.78.37-1.14.85-1.09,1.43l30.35,45.14,19.97-48.09c-.08-.88-.63-1.56-1.64-2.06-1.01-.49-2.3-.81-3.86-.96-1.57-.15-3.31-.13-5.21.05l-2.42.23-1.68-17.96,45.32-4.25,1.68,17.96ZM932.44,421.01l-5.17-55.2,156.63-14.68,5.17,55.2-24.42,2.29-4.14-25.24c-.39-2.61-1.42-4.54-3.09-5.79-1.67-1.24-4.07-1.94-7.19-2.09-3.12-.15-7.18,0-12.16.48l-1.98.19,10.24,109.3c.3,3.21,1.34,5.25,3.12,6.11,1.78.87,4.07,1.17,6.85.9l3.08-.29,1.68,17.96-81.83,7.67-1.68-17.96,3.08-.29c2.78-.26,4.97-.98,6.57-2.16,1.59-1.18,2.24-3.38,1.93-6.59l-10.24-109.3-1.98.19c-4.84.45-8.82,1.05-11.93,1.78-3.11.73-5.37,1.87-6.78,3.4-1.41,1.53-2.07,3.62-1.96,6.26l.62,25.57-24.42,2.29ZM1125.78,642.96c-4.43,8-11.22,14.46-20.38,19.37-9.16,4.91-20.33,7.98-33.53,9.22l-20.02,1.88,3.55,37.89c.04.44.33.74.86.91.53.17,1.25.33,2.15.46.9.14,1.87.19,2.9.17,1.03-.02,2.06-.08,3.09-.18l5.28-.49,1.68,17.96-82.93,7.77-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,89.97-8.43c19.94-1.87,35.76.74,47.45,7.82,11.68,7.08,18.24,18.22,19.66,33.4.99,10.51-.74,19.77-5.16,27.77ZM1309.17,707.86l-60.05,5.63-29.71-59.53-8.86.83,3.9,41.62c.04.44.29.75.75.92.46.18,1.1.34,1.93.48.82.14,1.72.21,2.68.19.96-.01,1.95-.07,2.98-.17l1.98-.19,1.68,17.96-78.97,7.4-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,90.85-8.52c13.64-1.28,25.28-.53,34.94,2.25,9.65,2.78,17.22,7.3,22.69,13.56,5.47,6.27,8.63,14,9.5,23.2.93,9.93-.68,18.81-4.83,26.64-3.28,6.19-8.21,11.45-14.76,15.78l25.94,44.27c.88,1.54,1.77,2.71,2.66,3.51.89.8,1.79,1.34,2.7,1.62.91.28,1.96.37,3.13.26l1.76-.16,1.68,17.96ZM1287.5,470.81l2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.51-7.55,1.68,17.96-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.34,3.39-2.04,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.18,1.16,6.96.89l2.2-.21,1.68,17.96-80.51,7.55-1.68-17.96ZM1385.59,561.93l-2.2.21c-2.79.26-5.01.99-6.68,2.17-1.66,1.19-2.34,3.39-2.04,6.6l9.73,103.83c.3,3.21,1.38,5.25,3.23,6.1,1.86.86,4.18,1.16,6.96.89l2.2-.21,1.68,17.96-80.51,7.55-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,80.51-7.55,1.68,17.96ZM1537.6,662.59c-4,8.63-9.86,15.58-17.57,20.87-7.72,5.29-17.59,8.5-29.61,9.63s-22.91.23-33.09-2.64c-10.18-2.87-19.2-7.52-27.05-13.93-7.85-6.41-14.21-14.32-19.09-23.73-4.88-9.41-7.88-20.11-9-32.08-1.14-12.12-.11-23.26,3.08-33.43,3.19-10.17,8.01-19.09,14.47-26.77,6.45-7.68,14.16-13.85,23.12-18.52,8.96-4.67,18.64-7.49,29.05-8.47,10.56-.99,19.25.18,26.07,3.52,5.56,2.72,10.29,6.46,14.22,11.2l.39-16.32,21.34-2,4.76,50.82-25.3,2.37c-2.5-6.1-5.17-11.37-8.03-15.82-2.86-4.44-6.06-7.79-9.6-10.04-3.54-2.24-7.73-3.14-12.57-2.69s-8.63,2.21-11.82,5.31c-3.19,3.1-5.64,7.27-7.37,12.51-1.73,5.24-2.77,11.5-3.13,18.74-.36,7.25-.12,15.26.7,24.02.88,9.35,2.23,17.54,4.08,24.59,1.84,7.05,4.17,12.94,6.98,17.69,2.81,4.75,6.21,8.22,10.19,10.42,3.98,2.21,8.53,3.07,13.67,2.59,5.86-.55,10.88-2.68,15.05-6.38,4.16-3.7,7.47-8.69,9.92-14.96,2.44-6.27,3.96-13.41,4.54-21.42l19.18,5.72c-1.06,10.85-3.58,20.59-7.58,29.21ZM1521.79,328.2l-2.2.21c-1.76.16-3.36.54-4.78,1.11-1.43.58-2.49,1.45-3.19,2.62-.7,1.17-.95,2.85-.75,5.04l12.15,129.67-53.9,5.05-68.37-123.39,10.07,107.42c.04.44.64.86,1.78,1.27,1.15.41,2.58.72,4.3.92,1.72.21,3.53.22,5.44.04l2.64-.25,1.68,17.96-47.3,4.43-1.68-17.96,2.2-.21c1.9-.18,3.53-.62,4.87-1.34,1.34-.71,2.35-1.8,3.02-3.27.67-1.46.92-3.21.73-5.26l-9.63-102.73c-.21-2.19-.76-3.79-1.67-4.81-.91-1.02-2.08-1.68-3.52-1.99-1.44-.31-3.11-.37-5.01-.19l-2.2.21-1.68-17.96,82.93-7.77,47.83,91.26-6.9-73.67c-.05-.58-.65-1.04-1.79-1.38-1.14-.33-2.57-.6-4.29-.81-1.72-.21-3.54-.22-5.44-.04l-2.64.25-1.68-17.96,47.3-4.43,1.68,17.96ZM1694.13,671.78l-133.31,12.49-1.68-17.96,2.2-.21c2.78-.26,5.01-.98,6.68-2.17,1.66-1.18,2.35-3.39,2.04-6.6l-9.73-103.83c-.3-3.21-1.38-5.25-3.23-6.1-1.86-.85-4.18-1.16-6.96-.89l-2.2.21-1.68-17.96,127.37-11.94,4.31,46-23.32,2.19-2.64-16.32c-.39-2.61-1.5-4.53-3.31-5.77-1.82-1.23-4.18-1.93-7.08-2.1-2.9-.17-6.19-.08-9.85.26l-14.74,1.38,4.37,46.63c3.13-.53,6.26-1.04,9.4-1.52,5.1-.77,10.21-1.58,15.31-2.43,5.1-.84,10.2-1.65,15.31-2.43l2.2,23.44c-5.18.04-10.34.16-15.5.35-5.16.19-10.32.34-15.49.46-3.18.07-6.34.18-9.52.28l4.73,50.44,14.3-1.34c4.25-.4,7.83-.84,10.75-1.34,2.91-.49,5.25-1.19,7.02-2.09,1.76-.9,3.1-2.02,4.01-3.36.91-1.33,1.35-2.96,1.32-4.87l.37-22.13,23.76-2.23,4.82,51.47ZM1697.65,388.39l-1.54.14c-2.06.19-3.73.87-5.03,2.02-1.3,1.15-1.8,3.34-1.49,6.55l2.89,30.88c-2.07,3.14-5.13,6.41-9.18,9.81-4.05,3.4-8.93,6.58-14.64,9.55-5.71,2.97-12.1,5.52-19.14,7.65-7.05,2.13-14.53,3.57-22.45,4.31-12.32,1.15-23.68.3-34.08-2.55-10.4-2.85-19.6-7.44-27.59-13.77-7.99-6.32-14.39-14.19-19.19-23.61-4.8-9.42-7.77-20.19-8.91-32.31-1.09-11.68-.09-22.6,3.03-32.77,3.12-10.16,8-19.16,14.67-27.01,6.66-7.84,14.72-14.16,24.19-18.95,9.46-4.79,19.99-7.73,31.57-8.81,11.14-1.04,20.31.08,27.5,3.39,6,2.76,11.06,6.6,15.2,11.48l.4-16.7,21.34-2,4.76,50.82-25.3,2.37c-2.5-6.1-5.28-11.36-8.36-15.79-3.08-4.42-6.64-7.74-10.7-9.93-4.05-2.2-8.94-3.03-14.66-2.49-5.14.48-9.44,2.29-12.92,5.41-3.48,3.13-6.23,7.32-8.25,12.59-2.02,5.27-3.28,11.54-3.79,18.81-.5,7.27-.34,15.28.48,24.04.93,9.93,2.36,18.49,4.29,25.67,1.93,7.19,4.33,13.04,7.19,17.56,2.86,4.52,6.06,7.79,9.58,9.82,3.52,2.03,7.26,2.86,11.22,2.48,2.05-.19,3.83-.61,5.32-1.27,1.49-.65,2.82-1.44,3.99-2.36,1.17-.92,2.16-1.86,2.95-2.82l-2.69-28.69c-.3-3.21-1.35-5.25-3.13-6.11-1.78-.86-4.14-1.16-7.07-.88l-1.98.19-1.68-17.96,71.49-6.7,1.68,17.96ZM1887.75,535.57c-30.68,2.88-57.87-19.56-60.74-50.11-2.86-30.55,19.69-57.64,50.37-60.52,30.68-2.88,57.87,19.56,60.74,50.11,2.86,30.55-19.69,57.64-50.37,60.52Z"/>
+        <polygon class="cls-17" points="446.53 719.99 476.58 717.18 457.14 669.99 446.53 719.99"/>
+        <path class="cls-8" d="M1062.71,597.5c-3.4-1.59-7.23-2.19-11.49-1.8l-6.6.62,5.32,56.73,5.94-.56c4.4-.41,8.15-1.79,11.26-4.15,3.11-2.35,5.41-5.77,6.92-10.26,1.5-4.48,1.94-10.09,1.31-16.8-.62-6.57-2.03-11.78-4.24-15.62-2.21-3.84-5.02-6.56-8.42-8.16Z"/>
+      </g>
+      <path class="cls-2" d="M1891.43,449.3s53.9-82.4,43.24-147.18"/>
+    </g>
+    <g class="cls-9">
+      <path class="cls-1" d="M1891.43,439.62s53.9-82.4,43.24-147.18"/>
+    </g>
+    <path class="cls-15" d="M1915.26,448.37s32.6-66.64,33.62-93.18l4.28,5.1s-.43,50.71-31.8,90.01l-6.1-1.93Z"/>
+  </g>
+</svg>
+  </div>
+</div>
+</div>
+
+<!-- ══ GAME ══════════════════════════════════════════ -->
+<div class="screen" id="s-game">
+  <div class="sidebar">
+    <div class="sb-top">
+      <button class="btn next" id="btn-next" onclick="nextDay()">PRÓXIMO DIA</button>
+      <div class="field"><div class="field-label">DATA (DURAÇÃO)</div><div class="box"><div class="box-value" id="g-data">15 / 06  (4)</div></div></div>
+      <div class="field"><div class="field-label">SALDO</div><div class="box"><div class="box-value" id="g-saldo">$687.342.564,32</div></div></div>
+      <div class="field"><div class="field-label">TEMPORÁRIOS + PERMANENTES</div><div class="box"><div class="box-value sm y" id="g-tpp">268 + 654</div></div></div>
+      <div class="field"><div class="field-label">PONTOS DIÁRIOS</div><div class="box"><div class="box-value lg y" id="g-pd">922</div></div></div>
+    </div>
+    <div class="sb-nav">
+      <button class="nav-btn" id="nb-msg" style="background:var(--c1)" onclick="toGame('msg')">MENSAGENS</button>
+      <button class="nav-btn" id="nb-emp" style="background:var(--c2)" onclick="toGame('emp')">EMPRESA</button>
+      <button class="nav-btn" id="nb-neg" style="background:var(--c3)" onclick="toGame('neg')">NEGÓCIOS</button>
+      <button class="nav-btn" id="nb-fin" style="background:var(--c4)" onclick="toGame('fin')">FINANÇAS</button>
+      <button class="nav-btn" id="nb-com" style="background:var(--c5)" onclick="toGame('com')">COMPRAS</button>
+      <button class="nav-btn" id="nb-per" style="background:var(--c6)" onclick="toGame('per')">PERTENCES</button>
+      <button class="nav-btn" id="nb-enc" style="background:var(--c7)" onclick="toGame('enc')">ENCONTROS</button>
+    </div>
+    <div class="sb-sub" id="sb-sub"></div>
+    <div class="sb-footer">
+      <div id="sb-add-btn" style="display:none;margin-bottom:10px">
+        <button class="btn btn-clara" onclick="sbAddAction()">ADICIONAR</button>
+      </div>
+      <button class="btn outline" onclick="toCfg('salvar')">CONFIGURAÇÕES</button>
+      <button class="btn outline" onclick="toHome()">VOLTAR</button>
+    </div>
+  </div>
+  <div class="main" id="g-main"></div>
+</div>
+
+<!-- ══ CONFIG ═════════════════════════════════════════ -->
+<div class="screen" id="s-cfg">
+<div class="cfg">
+  <div class="cfg-side">
+    <button class="cfg-btn" id="cfb-salvar" onclick="showCfg('salvar',this)">SALVAR JOGO</button>
+    <button class="cfg-btn" id="cfb-carregar" onclick="showCfg('carregar',this)">CARREGAR JOGO</button>
+    <div style="height:20px"></div>
+    <button class="cfg-btn" id="cfb-video" onclick="showCfg('video',this)">VÍDEO</button>
+    <button class="cfg-btn" id="cfb-audio" onclick="showCfg('audio',this)">ÁUDIO</button>
+    <button class="cfg-btn" id="cfb-idioma" onclick="showCfg('idioma',this)">IDIOMA</button>
+    <button class="cfg-btn" id="cfb-efeitos" onclick="showCfg('efeitos',this)">EFEITOS</button>
+    <div style="height:10px"></div>
+    <button class="cfg-btn btn-clara" id="cfb-add" onclick="showCfg('add',this)">ADICIONAR</button>
+    <button class="cfg-btn btn-clara" id="cfb-edit" onclick="showCfg('edit',this)">EDITAR</button>
+    <div id="add-submenu" style="display:none;flex-direction:column;gap:var(--gap);margin-top:20px">
+      <button class="sub-btn add-sub-btn active" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('msg',this)">MENSAGENS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('empresas',this)">EMPRESAS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('imoveis',this)">IMÓVEIS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('veiculos',this)">VEÍCULOS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('objetos',this)">OBJETOS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('consumiveis',this)">CONSUMÍVEIS</button>
+      <button class="sub-btn add-sub-btn" style="background:var(--csys);width:var(--btn-w)" onclick="setAddSub('pessoas',this)">PESSOAS</button>
+    </div>
+    <div style="flex:1"></div>
+    <button class="cfg-btn" id="cfg-salvar-btn" style="display:none">SALVAR</button>
+    <button class="cfg-btn" onclick="toHome()">VOLTAR</button>
+  </div>
+  <div class="cfg-main" id="cfg-main">
+    <p style="color:var(--text3);font-size:12px">Selecione uma opção à esquerda.</p>
+  </div>
+</div>
+</div>
+
+</div><!-- /G -->
+
+<script>
+
+/* ══ ESTADO GLOBAL ══════════════════════════════ */
+let curSec = null;
+let curCfg = null;
+let curAdd = 'msg';
+let curEdit = 'cores';
+let curEditSub = 'empresas';
+let gDay=15, gMonth=6, gDur=4;
+let gPP=654, gPT=268;
+
+function setBgLayer(color){
+  document.getElementById('bg-layer').style.background = color;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+function toHome(){
+  showScreen('s-home');
+  setBgLayer('var(--csys)');
+}
+
+function toCfg(sub){
+  showScreen('s-cfg');
+  setBgLayer('var(--csys)');
+  const btn = document.getElementById('cfb-'+(sub||'salvar'));
+  if(btn) btn.click();
+  else showCfg('salvar', document.getElementById('cfb-salvar'));
+}
+
+
+const SEC = {
+  msg:{c:'var(--c1)',m:'var(--c1m)',bg:'var(--c1b)',
+    subs:[],
+    html(){
+      // Mais recente no topo
+      const rows=[
+        {data:'15/06',rem:'Notícias'},
+        {data:'15/06',rem:'Empresa'},
+        {data:'14/06',rem:'Pessoas'},
+        {data:'14/06',rem:'Pertences'},
+        {data:'14/06',rem:'Outros'},
+      ];
+      return `
+      <div class="col-list">
+        <div class="list-hdr">
+          <span>DATAS</span>
+          <span>REMETENTES</span>
+        </div>
+        ${rows.map((r,i)=>`
+          <div class="list-row${i===0?' sel':''}" onclick="selMsg(this,'${r.data}','${r.rem}')">
+            <span class="r-val" style="min-width:60px">${r.data}</span>
+            <span class="r-name" style="flex:1;text-align:right">${r.rem}</span>
+          </div>`).join('')}
+      </div>
+      <div class="col-ficha" id="ficha-msg">
+        <div class="field"><div class="field-label">DATA</div><div class="box"><div class="box-value">15 / 16</div></div></div>
+        <div class="field"><div class="field-label">REMETENTE</div><div class="box"><div class="box-value">Notícias</div></div></div>
+        <div class="field"><div class="field-label">MENSAGEM</div><div class="box box-msg"><div class="box-value" style="font-size:16px;font-weight:700;text-align:center;white-space:normal">Mudanças no Preço dos Salários</div></div></div>
+        <div class="field"><div class="field-label">IMPACTO (%)</div><div class="box"><div class="box-value">15</div></div></div>
+        <button class="btn" style="background:var(--c1)">APAGAR MENSAGEM</button>
+      </div>`;
+    }},
+
+  emp:{c:'var(--c2)',m:'var(--c2m)',bg:'var(--c2b)',
+    subs:['ADMINISTRAR EMPRESA','GERENCIAR EQUIPE','CHECAR UNIDADES'],
+    html(){return `
+    <div class="emp-layout">
+
+      <!-- COLUNA 1 -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">PREÇO DA MERCADORIA</div><div class="box"><div class="box-value">$200,00</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">MERCADORIA DISPONÍVEL</div><div class="box"><div class="box-value">153</div></div></div>
+        <div class="field"><div class="field-label">MERCADORIA NO ESTOQUE</div><div class="box"><div class="box-value">65</div></div></div>
+        <div class="field"><div class="field-label">QUANTIDADE DE MERCADORIA</div><div class="box"><div class="box-value">100</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">PESSOAS NA EQUIPE</div><div class="box"><div class="box-value">6</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADE DA EQUIPE</div><div class="box"><div class="box-value">71</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">EQUIPE VENDENDO</div><div class="box"><div class="box-value">3</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADES DE VENDA</div><div class="box"><div class="box-value">34</div></div></div>
+        <div class="field emp-gap-sm"><div class="field-label">EQUIPE CARREGANDO</div><div class="box"><div class="box-value">1</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADES DE LOGÍSTICA</div><div class="box"><div class="box-value">12</div></div></div>
+        <div class="field emp-gap-sm"><div class="field-label">EQUIPE PRODUZINDO</div><div class="box"><div class="box-value">2</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADES DE PRODUÇÃO</div><div class="box"><div class="box-value">25</div></div></div>
+      </div>
+
+      <!-- COLUNA 2 -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">PONTO = QTD. MERCADORIAS VENDIDAS</div><div class="box"><div class="box-value">1</div></div></div>
+        <button class="btn btn-trabalho">VENDER</button>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. MERCADORIAS CARREGADAS</div><div class="box"><div class="box-value">100</div></div></div>
+        <button class="btn btn-trabalho">CARREGAR</button>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. MERCADORIAS PRODUZIDAS</div><div class="box"><div class="box-value">10</div></div></div>
+        <button class="btn btn-trabalho">PRODUZIR</button>
+      </div>
+
+      <!-- COLUNA 3 -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">PREÇO DO SERVIÇO (CARREGAR)</div><div class="box"><div class="box-value">$10,00</div></div></div>
+        <div class="field"><div class="field-label">VOLUME DO SERVIÇO (MERCADORIA)</div><div class="box"><div class="box-value">100</div></div></div>
+        <button class="btn" style="background:var(--c2)">SERVIÇO - CARREGAR</button>
+        <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (IMPORTAR)</div><div class="box"><div class="box-value">$1.000,00</div></div></div>
+        <div class="field"><div class="field-label">VOLUME DO SERVIÇO (MERCADORIA)</div><div class="box"><div class="box-value">100</div></div></div>
+        <button class="btn" style="background:var(--c2)">SERVIÇO - IMPORTAR</button>
+      </div>
+
+    </div>`;
+    }},
+
+  neg:{c:'var(--c3)',m:'var(--c3m)',bg:'var(--c3b)',
+    subs:['VER SUBLOCADOS','INVESTIR EM AÇÕES','REALIZAR APOSTAS'],
+    html(){
+      const its=[['Apartamento 01','13/06'],['Apartamento 02','12/05'],['Apartamento 03','11/04']];
+      return `
+      <div class="col-list">
+        <div class="list-hdr"><span>ITENS</span><span>DATAS</span></div>
+        ${its.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)"><span class="r-name">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('')}
+      </div>
+
+      <div class="ficha-panel">
+
+        <!-- COLUNA 1: imagem + dados + botão -->
+        <div class="emp-col">
+          <div class="ficha-sq-img">[ imagem ]</div>
+          <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">Apartamento 01</div></div></div>
+          <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">$200.000,00</div></div></div>
+          <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box"><div class="box-value y">20</div></div></div>
+          <button class="btn" style="background:var(--c3);margin-top:var(--gap)">DEVOLVER ITEM</button>
+        </div>
+
+        <!-- COLUNA 2: datas e valores da alocação -->
+        <div class="emp-col">
+          <div class="field"><div class="field-label">DATA DA ALOCAÇÃO</div><div class="box"><div class="box-value">15/06</div></div></div>
+          <div class="field"><div class="field-label">DURAÇÃO DA ALOCAÇÃO</div><div class="box"><div class="box-value">03/12</div></div></div>
+          <div class="field emp-gap-lg"><div class="field-label">PREÇO ALOCAÇÃO (MENSAL)</div><div class="box"><div class="box-value">$20.000,00</div></div></div>
+          <div class="field"><div class="field-label">MULTA DE RECISÃO</div><div class="box"><div class="box-value">$40.000,00</div></div></div>
+        </div>
+
+      </div>`;
+    }},
+
+  fin:{c:'var(--c4)',m:'var(--c4m)',bg:'var(--c4b)',
+    subs:['CONSULTAR HISTÓRICO','SOLICITAR EMPRÉSTIMO','VERIFICAR CONTRATOS','CHECAR COFRE'],
+    html(){
+      const rows=[
+        ['16/06','Pagamentos','$3.542,21','-'],
+        ['15/06','Compra',    '$680,00',  '-'],
+        ['15/06','Venda',     '$1.000,00','+'],
+        ['14/06','Serviços',  '$13.625,25','-'],
+        ['14/06','Pessoa',    '$0,01',    '-'],
+        ['14/06','Trabalho',  '$687,20',  '+'],
+        ['14/06','Outros',    '$1.365,00','+'],
+        ['13/06','Pagamentos','$3.542,21','-'],
+        ['13/06','Compra',    '$680,00',  '-'],
+        ['13/06','Venda',     '$1.000,00','+'],
+        ['13/06','Serviços',  '$13.625,25','-'],
+        ['13/06','Pessoa',    '$0,01',    '-'],
+        ['13/06','Trabalho',  '$687,20',  '+'],
+        ['13/06','Outros',    '$1.365,00','+'],
+        ['12/06','Pagamentos','$3.542,21','-'],
+        ['12/06','Compra',    '$680,00',  '-'],
+        ['12/06','Venda',     '$1.000,00','+'],
+        ['12/06','Serviços',  '$13.625,25','-'],
+        ['12/06','Pessoa',    '$0,01',    '-'],
+        ['12/06','Trabalho',  '$687,20',  '+'],
+        ['12/06','Outros',    '$1.365,00','+'],
+      ];
+      return `
+      <div class="col-list">
+        <div class="list-hdr" style="width:360px;display:grid;grid-template-columns:65px 1fr 110px 26px">
+          <span>DATAS</span>
+          <span>TIPOS</span>
+          <span style="text-align:right">VALORES</span>
+          <span style="text-align:right">+/-</span>
+        </div>
+        ${rows.map(r=>`
+          <div class="list-row fin-row" style="width:360px;display:grid;grid-template-columns:65px 1fr 110px 26px;cursor:default;border-radius:999px;">
+            <span style="font-size:15px;font-weight:400;color:var(--clara)">${r[0]}</span>
+            <span style="font-size:15px;font-weight:400;color:var(--clara)">${r[1]}</span>
+            <span style="font-size:15px;font-weight:400;color:var(--clara);text-align:right">${r[2]}</span>
+            <span style="font-size:15px;font-weight:700;color:var(--clara);text-align:right">${r[3]}</span>
+          </div>`).join('')}
+      </div>`;
+    }},
+
+  com:{c:'var(--c5)',m:'var(--c5m)',bg:'var(--c5b)',
+    subs:['COMPRAR IMÓVEIS','COMPRAR VEÍCULOS','COMPRAR OBJETO','COMPRAR CONSUMÍVEIS'],
+    html(){ return comImoveis(); }
+  },
+
+  per:{c:'var(--c6)',m:'var(--c6m)',bg:'var(--c6b)',
+    subs:['MEUS IMÓVEIS','MEUS VEÍCULOS','MEUS OBJETOS','MEUS CONSUMÍVEIS','MINHA EQUIPE'],
+    html(){ return perImoveis(); }
+  },
+
+  enc:{c:'var(--c7)',m:'var(--c7m)',bg:'var(--c7b)',
+    subs:[],
+    html(){return `
+    <div style="display:flex;gap:0;flex:1;min-height:0;overflow:hidden">
+
+      <!-- COLUNA ESQUERDA: procurar -->
+      <div style="display:flex;flex-direction:column;gap:var(--gap);padding:10px;flex-shrink:0">
+        <button class="btn btn-trabalho">PROCURAR</button>
+        <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (PROCURAR)</div><div class="box"><div class="box-value">$102,65</div></div></div>
+        <button class="btn" style="background:var(--c7)">SERVIÇO - PROCURAR</button>
+      </div>
+
+      <!-- FICHA PANEL -->
+      <div class="ficha-panel">
+        <div class="emp-col">
+          <div class="ficha-sq-img">[ foto da pessoa ]</div>
+          <div class="field"><div class="field-label">NOME</div><div class="box"><div class="box-value">Rogério Almeida</div></div></div>
+          <div class="field"><div class="field-label">HABILIDADE | MOTIVAÇÃO</div><div class="box"><div class="box-value">12 | 560</div></div></div>
+          <div class="field"><div class="field-label">SALÁRIO (MENSAL)</div><div class="box"><div class="box-value">$6.200,00</div></div></div>
+          <button class="btn" style="background:var(--c7);margin-top:var(--gap)">CONTRATAR PESSOA</button>
+          <button class="btn" style="background:var(--c7)">DISPENSAR PESSOA</button>
+        </div>
+      </div>
+
+    </div>`;}}
+};
+
+function toGame(key){
+  showScreen('s-game');
+  setSection(key);
+}
+
+function setSection(key){
+  curSec = key;
+  const S = SEC[key];
+  // Atualiza botão ativo
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nb-'+key);
+  if(nb) nb.classList.add('active');
+  // Sub-botões com cor da seção
+  document.getElementById('sb-sub').innerHTML = S.subs.map((s,i)=>`
+    <button class="sub-btn${i===0?' active':''}" style="background:${S.c}"
+      onclick="onSubBtn(this,'${key}',${i})"
+    >${s}</button>`).join('');
+  // Botão próximo dia: cor da seção
+  // PRÓXIMO DIA: sempre cor_clara, nunca muda com a seção
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.background = 'var(--clara)';
+  btnNext.style.color = 'var(--bg)';
+  // Camada 1: fundo muda para cor da seção
+  document.getElementById('bg-layer').style.background = `var(--bg-${key})`;
+  // Botão ADICIONAR: visível apenas nas seções que o têm
+  const addBtns = {msg:false, com:true, enc:false};
+  const addEl = document.getElementById('sb-add-btn');
+  if(addEl) addEl.style.display = addBtns[key] ? 'block' : 'none';
+  // Conteúdo principal
+  const m = document.getElementById('g-main');
+  m.style.background = 'transparent';
+  // Cor das linhas da lista = cor do botão da seção
+  const secIdx = Object.keys(SEC).indexOf(key)+1;
+  m.style.setProperty('--list-row-bg', `var(--c${secIdx})`);
+  // Nome da seção para o título
+  const secNames = {msg:'MENSAGENS',emp:'EMPRESA',neg:'NEGÓCIOS',fin:'FINANÇAS',com:'COMPRAS',per:'PERTENCES',enc:'ENCONTROS'};
+  const subActive = document.querySelector('.sub-btn.active');
+  const subName = subActive ? subActive.textContent.trim() : '';
+  const titleStr = subName ? secNames[key]+'  /  '+subName : secNames[key];
+  m.innerHTML = `<div class="title-bar"><span class="title-bar-text">${titleStr}</span></div><div class="main-content">${S.html()}</div>`;
+}
+
+function sbAddAction(){
+  console.log('ADICIONAR acionado na seção:', curSec);
+}
+
+function setAddSub(key, el){
+  curAdd = key;
+  document.querySelectorAll('.add-sub-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const m = document.getElementById('cfg-main');
+  const addNames = {
+    msg:'MENSAGENS', empresas:'EMPRESAS', imoveis:'IMÓVEIS',
+    veiculos:'VEÍCULOS', objetos:'OBJETOS', consumiveis:'CONSUMÍVEIS', pessoas:'PESSOAS'
+  };
+  const tb = `<div class="title-bar"><span class="title-bar-text">ADICIONAR  /  ${addNames[key]||key.toUpperCase()}</span></div>`;
+  const wrap = (html) => `<div class="cfg-content">${html}</div>`;
+  m.innerHTML = tb + wrap(cfgAdd(key));
+}
+
+/* ── Sub-navegação por tela ─────────────────── */
+function onSubBtn(el, secKey, idx){
+  document.querySelectorAll('.sub-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const secNames = {msg:'MENSAGENS',emp:'EMPRESA',neg:'NEGÓCIOS',fin:'FINANÇAS',com:'COMPRAS',per:'PERTENCES',enc:'ENCONTROS'};
+  const subName = el.textContent.trim();
+  const titleStr = secNames[secKey]+'  /  '+subName;
+  const m = document.getElementById('g-main');
+  m.style.background = 'transparent';
+  let html = '';
+  if(secKey === 'emp'){
+    if(idx===0) html = empAdministrar();
+    if(idx===1) html = empGerenciarEquipe();
+    if(idx===2) html = empChecarUnidades();
+  }
+  if(secKey === 'neg'){
+    if(idx===0) html = SEC.neg.html();
+    if(idx===1) html = negInvestirAcoes();
+    if(idx===2) html = negApostas();
+  }
+  if(secKey === 'fin'){
+    if(idx===0) html = SEC.fin.html();
+    if(idx===1) html = finEmprestimo();
+    if(idx===2) html = finContratos();
+    if(idx===3) html = finCofre();
+  }
+  if(secKey === 'com'){
+    if(idx===0) html = comImoveis();
+    if(idx===1) html = comVeiculos();
+    if(idx===2) html = comObjetos();
+    if(idx===3) html = comConsumiveis();
+  }
+  if(secKey === 'per'){
+    if(idx===0) html = perImoveis();
+    if(idx===1) html = perVeiculos();
+    if(idx===2) html = perObjetos();
+    if(idx===3) html = perConsumiveis();
+    if(idx===4) html = perEquipe();
+  }
+  m.innerHTML = `<div class="title-bar"><span class="title-bar-text">${titleStr}</span></div><div class="main-content">${html}</div>`;
+}
+
+/* ── EMPRESA: ADMINISTRAR ───────────────────── */
+function empAdministrar(){
+  const m = document.getElementById('g-main');
+  m.style.setProperty('--list-row-bg', 'var(--c2)');
+  return SEC.emp.html();
+}
+
+/* ── EMPRESA: GERENCIAR EQUIPE ──────────────── */
+function empGerenciarEquipe(){
+  const p = window._empPessoas[0];
+  const rows = window._empPessoas.map((pp,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="selEmpPessoa(this,${i})" style="width:360px">
+      <span class="r-name" style="flex:1">${pp.nome}</span>
+      <span class="r-val">${pp.cond}</span>
+    </div>`).join('');
+
+  return `
+  <div style="display:flex;flex:1;min-height:0;overflow:hidden">
+
+    <!-- LISTA -->
+    <div class="col-list" style="width:380px;min-width:380px">
+      <div class="list-hdr" style="width:360px"><span>NOMES</span><span>CONDIÇÕES</span></div>
+      ${rows}
+    </div>
+
+    <!-- FICHA PANEL: ocupa o resto -->
+    <div class="ficha-panel" id="ficha-eq">
+
+      <!-- COLUNA 1: imagem + dados + comandos -->
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ foto ]</div>
+        <div class="field"><div class="field-label">NOME</div><div class="box"><div class="box-value" id="eq-nome">${p.nome}</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADE | MOTIVAÇÃO</div><div class="box"><div class="box-value" id="eq-habmot">${p.hab} | ${p.mot}</div></div></div>
+        <div class="field"><div class="field-label">CONDIÇÃO</div><div class="box"><div class="box-value" id="eq-cond">${p.cond}</div></div></div>
+        <div class="field"><div class="field-label">SALÁRIO (MENSAL)</div><div class="box"><div class="box-value" id="eq-sal">${p.sal}</div></div></div>
+        <div class="field"><div class="field-label">DATA DA CONTRATAÇÃO (DURAÇÃO)</div><div class="box"><div class="box-value" id="eq-datadur">15 / 06  (${p.dur})</div></div></div>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:var(--gap)">
+          <button class="btn" style="background:var(--c2);box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara)">COORDENAR - PAUSAR</button>
+          <button class="btn" style="background:var(--c2)">COORDENAR - VENDER</button>
+          <button class="btn" style="background:var(--c2)">COORDENAR - CARREGAR</button>
+          <button class="btn" style="background:var(--c2)">COORDENAR - PRODUZIR</button>
+        </div>
+        <button class="btn emp-gap-lg" style="background:var(--c6)">COORDENAR - PERTENCES</button>
+      </div>
+
+      <!-- COLUNA 2: demissão, treinamento, motivação, input, bonificar, aumentar -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">PREÇO DA DEMISSÃO</div><div class="box"><div class="box-value">$730,00</div></div></div>
+        <button class="btn" style="background:var(--c2)">DEMITIR PESSOA</button>
+        <div class="field emp-gap-lg"><div class="field-label">PREÇO DO TREINAMENTO</div><div class="box"><div class="box-value">$1.230,00</div></div></div>
+        <button class="btn" style="background:var(--c2)">TREINAR PESSOA</button>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. MOTIVAÇÃO DA PESSOA</div><div class="box"><div class="box-value">10</div></div></div>
+        <button class="btn btn-trabalho">MOTIVAR</button>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:var(--gap)">
+          <div class="field-label" style="text-align:center;width:var(--btn-w)">DIGITE O VALOR DO BÔNUS</div>
+          <div class="box-input-field"><input class="box-input" placeholder="$0,00"></div>
+          <button class="btn" style="background:var(--c2)">BONIFICAR PESSOA</button>
+          <button class="btn" style="background:var(--c2)">AUMENTAR SALÁRIO</button>
+        </div>
+      </div>
+
+      <!-- COLUNA 3: interesse, ponto interesse, seduzir, input, bonificar -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">INTERESSE DA PESSOA</div><div class="box"><div class="box-value" id="eq-int">-9.542</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. INTERESSE DA PESSOA</div><div class="box"><div class="box-value">1</div></div></div>
+        <button class="btn btn-trabalho">SEDUZIR</button>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:var(--gap)">
+          <div class="field-label" style="text-align:center;width:var(--btn-w)">DIGITE O VALOR DO BÔNUS</div>
+          <div class="box-input-field"><input class="box-input" placeholder="$0,00"></div>
+          <button class="btn" style="background:var(--c2)">BONIFICAR NO PARTICULAR</button>
+        </div>
+      </div>
+
+    </div>
+  </div>`;
+}
+
+window._empPessoas = [
+  {nome:'Paula Souza',    cond:'Vendendo',  sal:'$6.200,00', hab:12, mot:560, int:-9542, dia:13, dur:4},
+  {nome:'José Nogueira',  cond:'Carregando',sal:'$6.000,00', hab:8,  mot:420, int:-3200, dia:10, dur:4},
+  {nome:'Renata Almeida', cond:'Produzindo',sal:'$5.800,00', hab:10, mot:380, int:-1800, dia:8,  dur:3},
+  {nome:'Vitor Santos',   cond:'Treinando', sal:'$5.500,00', hab:6,  mot:290, int:-500,  dia:6,  dur:2},
+  {nome:'Sílvia Pereira', cond:'Parado',    sal:'$5.200,00', hab:4,  mot:120, int:200,   dia:4,  dur:1},
+  {nome:'Carlos Teixeira',cond:'Ocioso',    sal:'$5.000,00', hab:2,  mot:50,  int:800,   dia:2,  dur:1},
+];
+function selEmpPessoa(el, idx){
+  sel(el);
+  const p = window._empPessoas[idx];
+  if(!p) return;
+  const set = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+  set('eq-nome',    p.nome);
+  set('eq-habmot',  p.hab+' | '+p.mot);
+  set('eq-cond',    p.cond);
+  set('eq-sal',     p.sal);
+  set('eq-datadur', '15 / 06  ('+p.dur+')');
+  set('eq-int',     p.int);
+}
+
+/* ── EMPRESA: CHECAR UNIDADES ───────────────── */
+function empChecarUnidades(){
+  return `
+  <div class="emp-layout">
+
+    <!-- COLUNA 1: manutenção + serviço arrumar -->
+    <div class="emp-col">
+      <div class="field"><div class="field-label">MANUTENÇÃO DAS UNIDADES</div><div class="box"><div class="box-value">156</div></div></div>
+      <div class="field"><div class="field-label">PONTO = QTD. MANUTENÇÃO ARRUMADA</div><div class="box"><div class="box-value">10</div></div></div>
+      <button class="btn btn-trabalho">ARRUMAR UNIDADES</button>
+      <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (ARRUMAR)</div><div class="box"><div class="box-value">$100,00</div></div></div>
+      <div class="field"><div class="field-label">VOLUME DO SERVIÇO (MERCADORIA)</div><div class="box"><div class="box-value">100</div></div></div>
+      <button class="btn" style="background:var(--c2)">SERVIÇO - ARRUMAR</button>
+    </div>
+
+    <!-- COLUNA 2: capacidade + expandir + reduzir -->
+    <div class="emp-col">
+      <div class="field"><div class="field-label">CAPACIDADE DE PESSOAS</div><div class="box"><div class="box-value">1</div></div></div>
+      <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (EXPANDIR)</div><div class="box"><div class="box-value">$500,00</div></div></div>
+      <button class="btn" style="background:var(--c2)">SERVIÇO - EXPANDIR</button>
+      <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (REDUZIR)</div><div class="box"><div class="box-value">$200,00</div></div></div>
+      <button class="btn" style="background:var(--c2)">SERVIÇO - REDUZIR</button>
+    </div>
+
+  </div>`;
+}
+
+
+/* ── NEGÓCIOS: INVESTIR EM AÇÕES ─────────────── */
+function negInvestirAcoes(){
+  const empresas=[
+    {nome:'Empresa 01',preco:'$0,58',ontem:'$0,37'},
+    {nome:'Empresa 02',preco:'$2,34',ontem:'$2,10'},
+    {nome:'Empresa 03',preco:'$0,39',ontem:'$0,45'},
+    {nome:'Empresa 04',preco:'$5,32',ontem:'$5,00'},
+    {nome:'Empresa 05',preco:'$3,61',ontem:'$3,80'},
+    {nome:'Empresa 06',preco:'$1,87',ontem:'$1,90'},
+    {nome:'Empresa 07',preco:'$0,15',ontem:'$0,12'},
+    {nome:'Empresa 08',preco:'$3,88',ontem:'$4,00'},
+    {nome:'Empresa 09',preco:'$4,73',ontem:'$4,50'},
+  ];
+  const rows = empresas.map((e,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${e.nome}</span>
+      <span class="r-val">${e.preco}</span>
+    </div>`).join('');
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>EMPRESAS</span><span>PREÇOS</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ logo empresa ]</div>
+        <div class="field"><div class="field-label">EMPRESA</div><div class="box"><div class="box-value">Empresa 01</div></div></div>
+        <div class="field"><div class="field-label">VALOR ATUAL DA AÇÃO</div><div class="box"><div class="box-value">$0,58</div></div></div>
+        <div class="field"><div class="field-label">VALOR DE ONTEM DA AÇÃO</div><div class="box"><div class="box-value">$0,37</div></div></div>
+      </div>
+      <div class="emp-col">
+        <div class="field"><div class="field-label">QUANTIDADE DE AÇÕES (SUAS)</div><div class="box"><div class="box-value">54</div></div></div>
+        <div class="field"><div class="field-label">VALOR DAS AÇÕES (SUAS)</div><div class="box"><div class="box-value">$31,32</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">DIGITE O VOLUME DE AÇÕES</div><div class="box-input-field"><input class="box-input" placeholder="0"></div></div>
+        <div class="field"><div class="field-label">PREÇO DA COMPRA</div><div class="box"><div class="box-value">$0,00</div></div></div>
+        <button class="btn" style="background:var(--c3)">COMPRAR AÇÕES</button>
+        <div class="field"><div class="field-label">PREÇO DA VENDA</div><div class="box"><div class="box-value">$0,00</div></div></div>
+        <button class="btn" style="background:var(--c3)">VENDER AÇÕES</button>
+      </div>
+    </div>`;
+}
+
+/* ── NEGÓCIOS: REALIZAR APOSTAS ──────────────── */
+function negApostas(){
+  return `
+    <div style="display:flex;gap:20px;padding:10px;align-items:flex-start;flex:1">
+      <div class="emp-col">
+        <div class="field"><div class="field-label">DIGITE O VALOR DA APOSTA</div><div class="box-input-field"><input class="box-input" placeholder="$1.000,00"></div></div>
+        <div class="field"><div class="field-label">MULTIPLICAÇÃO DO VALOR (X)</div><div class="box"><div class="box-value">10</div></div></div>
+        <div class="field"><div class="field-label">VALOR DO PRÊMIO</div><div class="box"><div class="box-value">$10.000,00</div></div></div>
+        <button class="btn" style="background:var(--c3);margin-top:10px">APOSTAR NA SORTE</button>
+      </div>
+      <div class="emp-col">
+        <div class="field"><div class="field-label">ESCOLHA O NÚMERO</div><div class="box"><div class="box-value">I</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:var(--gap);margin-top:var(--gap)">
+          ${['I','II','III','IV','V'].map((n,i)=>`<button class="btn" style="background:var(--c3)${i===0?';box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara)':''}">${n}</button>`).join('')}
+        </div>
+        <div class="field emp-gap-lg"><div class="field-label">RESULTADO DA APOSTA</div><div class="box"><div class="box-value">III</div></div></div>
+      </div>
+    </div>`;
+}
+
+/* ── FINANÇAS: SOLICITAR EMPRÉSTIMO ─────────── */
+function finEmprestimo(){
+  return `
+    <div style="display:flex;gap:20px;padding:10px;align-items:flex-start;flex:1">
+      <div class="emp-col">
+        <div class="field"><div class="field-label">NÚMERO MÍNIMO DE PARCELAS</div><div class="box"><div class="box-value">6</div></div></div>
+        <div class="field"><div class="field-label">JUROS POR PARCELA (%)</div><div class="box"><div class="box-value">1</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">DIGITE O VALOR DO EMPRÉSTIMO</div><div class="box-input-field"><input class="box-input" placeholder="$0,00"></div></div>
+        <div class="field"><div class="field-label">DIGITE A QUANTIDADE DE PARCELAS</div><div class="box-input-field"><input class="box-input" placeholder="0"></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">VALOR DA PARCELA COM JUROS</div><div class="box"><div class="box-value">$0,00</div></div></div>
+        <div class="field"><div class="field-label">VALOR TOTAL COM JUROS</div><div class="box"><div class="box-value">$0,00</div></div></div>
+        <button class="btn" style="background:var(--c4);margin-top:var(--gap)">ASSINAR CONTRATO</button>
+      </div>
+    </div>`;
+}
+
+/* ── FINANÇAS: VERIFICAR CONTRATOS ──────────── */
+function finContratos(){
+  const dividas=[
+    {data:'13/06',valor:'$600.000,00',restante:'$293.632,87',parcelas:16,dia:13,total:'$624.000,00',parcela:'$18.352,12',juros:1},
+    {data:'15/02',valor:'$50.000,00', restante:'$32.000,00', parcelas:8, dia:15,total:'$52.000,00', parcela:'$6.500,00',  juros:1},
+    {data:'22/04',valor:'$4.000,00',  restante:'$2.000,00',  parcelas:4, dia:22,total:'$4.080,00',  parcela:'$1.020,00',  juros:1},
+  ];
+  const rows = dividas.map((d,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="selFinContrato(this,${i})" style="width:360px">
+      <span class="r-val" style="min-width:60px">${d.data}</span>
+      <span class="r-name" style="flex:1;text-align:right">${d.valor}</span>
+    </div>`).join('');
+  const d = dividas[0];
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>DATAS</span><span>DÍVIDAS RESTANTES</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="field"><div class="field-label">VALOR DA DÍVIDA RESTANTE</div><div class="box"><div class="box-value">${d.restante}</div></div></div>
+        <div class="field"><div class="field-label">PARCELAS RESTANTES</div><div class="box"><div class="box-value">${d.parcelas}</div></div></div>
+        <div class="field"><div class="field-label">DATA DO CONTRATO</div><div class="box"><div class="box-value">15/06</div></div></div>
+        <div class="field"><div class="field-label">VALOR DA PARCELA COM JUROS</div><div class="box"><div class="box-value">${d.parcela}</div></div></div>
+        <div class="field"><div class="field-label">VALOR DO EMPRÉSTIMO</div><div class="box"><div class="box-value">${d.valor}</div></div></div>
+        <div class="field"><div class="field-label">VALOR TOTAL COM JUROS</div><div class="box"><div class="box-value">${d.total}</div></div></div>
+        <div class="field"><div class="field-label">JUROS SOBRE A PARCELA (%)</div><div class="box"><div class="box-value">${d.juros}</div></div></div>
+        <button class="btn" style="background:var(--c4);margin-top:var(--gap)">QUITAR DÍVIDA</button>
+      </div>
+    </div>`;
+}
+
+window._finDividas=[
+  {data:'13/06',valor:'$600.000,00',restante:'$293.632,87',parcelas:16,dia:13,total:'$624.000,00',parcela:'$18.352,12',juros:1},
+  {data:'15/02',valor:'$50.000,00', restante:'$32.000,00', parcelas:8, dia:15,total:'$52.000,00', parcela:'$6.500,00',  juros:1},
+  {data:'22/04',valor:'$4.000,00',  restante:'$2.000,00',  parcelas:4, dia:22,total:'$4.080,00',  parcela:'$1.020,00',  juros:1},
+];
+function selFinContrato(el,idx){
+  sel(el);
+  const d=window._finDividas[idx]; if(!d) return;
+  const m=el.closest('.main-content');
+  if(!m) return;
+  const boxes=m.querySelectorAll('.ficha-panel .box-value');
+  const vals=[d.restante,d.parcelas,d.dia,d.parcela,d.valor,d.total,d.juros];
+  boxes.forEach((b,i)=>{ if(vals[i]!==undefined) b.textContent=vals[i]; });
+}
+
+/* ── FINANÇAS: CHECAR COFRE ─────────────────── */
+function finCofre(){
+  return `
+    <div style="display:flex;gap:20px;padding:10px;align-items:flex-start;flex:1">
+      <div class="emp-col">
+        <div class="field"><div class="field-label">VALOR DE DINHEIRO GUARDADO</div><div class="box"><div class="box-value">$0,00</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">DIGITE O VALOR DA TRANSFERÊNCIA</div><div class="box-input-field"><input class="box-input" placeholder="$0,00"></div></div>
+        <button class="btn" style="background:var(--c4);margin-top:var(--gap)">APLICAR DINHEIRO</button>
+        <button class="btn" style="background:var(--c4)">RETIRAR DINHEIRO</button>
+      </div>
+    </div>`;
+}
+
+/* ── COMPRAS: helper gera lista + ficha ──────── */
+function comListaFicha(cat, items, fichaExtra=''){
+  const rows = items.map((it,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${it.nome}</span>
+      <span class="r-val">${it.preco}</span>
+    </div>`).join('');
+  const it = items[0];
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>ITENS</span><span>PREÇOS</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ imagem ]</div>
+        <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">${it.nome}</div></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">${it.preco}</div></div></div>
+        ${fichaExtra}
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box"><div class="box-value y">${it.bonus}</div></div></div>
+        <button class="btn" style="background:var(--c5);margin-top:var(--gap)">COMPRAR ITEM</button>
+      </div>
+    </div>`;
+}
+
+function comImoveis(){
+  const items=[
+    {nome:'Apartamento 01',preco:'$200.000,00',bonus:'20'},
+    {nome:'Apartamento 02',preco:'$500.000,00',bonus:'50'},
+    {nome:'Apartamento 03',preco:'$100.000,00',bonus:'10'},
+    {nome:'Apartamento 04',preco:'$1.500.000,00',bonus:'150'},
+    {nome:'Apartamento 05',preco:'$200.000,00',bonus:'20'},
+  ];
+  return comListaFicha('imóveis', items);
+}
+function comVeiculos(){
+  const items=[
+    {nome:'Veículo 01',preco:'$60.000,00',bonus:'6'},
+    {nome:'Veículo 02',preco:'$120.000,00',bonus:'12'},
+    {nome:'Veículo 03',preco:'$40.000,00',bonus:'4'},
+    {nome:'Veículo 04',preco:'$80.000,00',bonus:'8'},
+    {nome:'Veículo 05',preco:'$20.000,00',bonus:'2'},
+  ];
+  return comListaFicha('veículos', items);
+}
+function comObjetos(){
+  const items=[
+    {nome:'Objeto 01',preco:'$4.000,00',bonus:'4'},
+    {nome:'Objeto 02',preco:'$600,00',bonus:'1'},
+    {nome:'Objeto 03',preco:'$10.000,00',bonus:'10'},
+    {nome:'Objeto 04',preco:'$300,00',bonus:'1'},
+    {nome:'Objeto 05',preco:'$50,00',bonus:'0'},
+  ];
+  return comListaFicha('objetos', items);
+}
+function comConsumiveis(){
+  const items=[
+    {nome:'Consumível 01',preco:'$80,00',bonus:'0',doses:'12'},
+    {nome:'Consumível 02',preco:'$60,00',bonus:'0',doses:'8'},
+    {nome:'Consumível 03',preco:'$10,00',bonus:'0',doses:'4'},
+    {nome:'Consumível 04',preco:'$3,00',bonus:'0',doses:'3'},
+    {nome:'Consumível 05',preco:'$5,00',bonus:'0',doses:'5'},
+  ];
+  const it = items[0];
+  const rows = items.map((i2,idx)=>`
+    <div class="list-row${idx===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${i2.nome}</span>
+      <span class="r-val">${i2.preco}</span>
+    </div>`).join('');
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>ITENS</span><span>PREÇOS</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ imagem ]</div>
+        <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">${it.nome}</div></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">${it.preco}</div></div></div>
+        <div class="field"><div class="field-label">QUANTIDADE DE DOSES</div><div class="box"><div class="box-value">${it.doses}</div></div></div>
+        <div class="field"><div class="field-label">BÔNUS POR DOSE (PONTOS)</div><div class="box"><div class="box-value y">${it.bonus}</div></div></div>
+        <button class="btn" style="background:var(--c5);margin-top:var(--gap)">COMPRAR ITEM</button>
+      </div>
+    </div>`;
+}
+
+
+/* ── PERTENCES: helper imóveis e veículos ──── */
+function perListaFicha(items, extraCol){
+  const rows = items.map((it,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${it.nome}</span>
+      <span class="r-val">${it.man}</span>
+    </div>`).join('');
+  const it = items[0];
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>ITENS</span><span>MANUTENÇÕES</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <!-- COL 1: imagem + dados + ações -->
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ imagem ]</div>
+        <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">${it.nome}</div></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">${it.preco}</div></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box"><div class="box-value y">${it.bonus}</div></div></div>
+        <button class="btn" style="background:var(--c6);margin-top:var(--gap)">VENDER ITEM</button>
+        <button class="btn" style="background:var(--c6)">ALUGAR ITEM</button>
+        <button class="btn" style="background:var(--c6)">DOAR ITEM</button>
+      </div>
+      <!-- COL 2: manutenção + serviço -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">MANUTENÇÃO DO ITEM</div><div class="box"><div class="box-value">${it.man}</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. MANUTENÇÃO ARRUMADA</div><div class="box"><div class="box-value">10</div></div></div>
+        <button class="btn btn-trabalho">ARRUMAR</button>
+        <div class="field emp-gap-lg"><div class="field-label">PREÇO DO SERVIÇO (ARRUMAR)</div><div class="box"><div class="box-value">$120,00</div></div></div>
+        <div class="field"><div class="field-label">VOLUME DO SERVIÇO (MERCADORIA)</div><div class="box"><div class="box-value">10</div></div></div>
+        <button class="btn" style="background:var(--c6)">SERVIÇO - ARRUMAR</button>
+        ${extraCol||''}
+      </div>
+    </div>`;
+}
+
+function perImoveis(){
+  const items=[
+    {nome:'Apartamento 01',preco:'$200.000,00',bonus:'20',man:'86'},
+    {nome:'Apartamento 02',preco:'$500.000,00',bonus:'50',man:'132'},
+    {nome:'Apartamento 03',preco:'$100.000,00',bonus:'10',man:'259'},
+    {nome:'Apartamento 04',preco:'$1.500.000,00',bonus:'150',man:'38'},
+    {nome:'Apartamento 05',preco:'$200.000,00',bonus:'20',man:'132'},
+  ];
+  return perListaFicha(items);
+}
+function perVeiculos(){
+  const items=[
+    {nome:'Veículo 01',preco:'$600.000,00',bonus:'6',man:'54'},
+    {nome:'Veículo 02',preco:'$120.000,00',bonus:'12',man:'132'},
+    {nome:'Veículo 03',preco:'$40.000,00',bonus:'4',man:'155'},
+    {nome:'Veículo 04',preco:'$80.000,00',bonus:'8',man:'98'},
+    {nome:'Veículo 05',preco:'$20.000,00',bonus:'2',man:'129'},
+  ];
+  return perListaFicha(items);
+}
+function perObjetos(){
+  const items=[
+    {nome:'Objeto 01',preco:'$4.000,00',bonus:'4',man:'0'},
+    {nome:'Objeto 02',preco:'$600,00',bonus:'1',man:'0'},
+    {nome:'Objeto 03',preco:'$10.000,00',bonus:'10',man:'0'},
+    {nome:'Objeto 04',preco:'$300,00',bonus:'1',man:'0'},
+    {nome:'Objeto 05',preco:'$50,00',bonus:'0',man:'0'},
+  ];
+  // Objetos: só VENDER ITEM e JOGAR FORA
+  const rows = items.map((it,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${it.nome}</span>
+    </div>`).join('');
+  const it = items[0];
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>ITENS</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ imagem ]</div>
+        <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">${it.nome}</div></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">${it.preco}</div></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box"><div class="box-value y">${it.bonus}</div></div></div>
+        <button class="btn" style="background:var(--c6);margin-top:var(--gap)">VENDER ITEM</button>
+        <button class="btn" style="background:var(--c6)">JOGAR FORA</button>
+      </div>
+    </div>`;
+}
+function perConsumiveis(){
+  const items=[
+    {nome:'Consumível 01',preco:'$80,00',bonus:'0',doses:'12',restante:'9'},
+    {nome:'Consumível 02',preco:'$60,00',bonus:'0',doses:'8', restante:'132'},
+    {nome:'Consumível 03',preco:'$10,00',bonus:'0',doses:'4', restante:'155'},
+    {nome:'Consumível 04',preco:'$3,00', bonus:'0',doses:'3', restante:'98'},
+    {nome:'Consumível 05',preco:'$5,00', bonus:'0',doses:'5', restante:'129'},
+  ];
+  const rows = items.map((it,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px">
+      <span class="r-name" style="flex:1">${it.nome}</span>
+      <span class="r-val">${it.restante}</span>
+    </div>`).join('');
+  const it = items[0];
+  return `
+    <div class="col-list">
+      <div class="list-hdr" style="width:360px"><span>ITENS</span><span>DOSES RESTANTES</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel">
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ imagem ]</div>
+        <div class="field"><div class="field-label">ITEM</div><div class="box"><div class="box-value">${it.nome}</div></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box"><div class="box-value">${it.preco}</div></div></div>
+        <div class="field"><div class="field-label">QUANTIDADE DE DOSES</div><div class="box"><div class="box-value">${it.doses}</div></div></div>
+        <div class="field"><div class="field-label">DOSES RESTANTES</div><div class="box"><div class="box-value">${it.restante}</div></div></div>
+        <div class="field"><div class="field-label">BÔNUS POR DOSE (PONTOS)</div><div class="box"><div class="box-value y">${it.bonus}</div></div></div>
+        <button class="btn" style="background:var(--c6);margin-top:var(--gap)">USAR ITEM</button>
+        <button class="btn" style="background:var(--c6)">JOGAR FORA</button>
+      </div>
+    </div>`;
+}
+
+
+
+/* ── PERTENCES: MINHA EQUIPE ────────────────── */
+function perEquipe(){
+  const pessoas = [
+    {nome:'Josefina Peres', func:'Zeladoria', hab:12, mot:150, sal:'$6.200,00', int:-9542, dia:'15/06', dur:4},
+    {nome:'Ednaldo Rocha',  func:'Pedreiro',  hab:8,  mot:200, sal:'$5.800,00', int:-2000, dia:'12/06', dur:3},
+    {nome:'Roberto Siqueira',func:'Motorista',hab:10, mot:80,  sal:'$6.000,00', int:500,   dia:'10/06', dur:2},
+  ];
+  const rows = pessoas.map((p,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="selPerEquipe(this,${i})" style="width:360px">
+      <span class="r-name" style="flex:1">${p.nome}</span>
+      <span class="r-val">${p.func}</span>
+    </div>`).join('');
+  const p = pessoas[0];
+  return `
+  <div style="display:flex;flex:1;min-height:0;overflow:hidden">
+    <div class="col-list" style="width:380px;min-width:380px">
+      <div class="list-hdr" style="width:360px"><span>NOMES</span><span>FUNÇÕES</span></div>
+      ${rows}
+    </div>
+    <div class="ficha-panel" id="ficha-per-eq">
+      <!-- COL 1 -->
+      <div class="emp-col">
+        <div class="ficha-sq-img">[ foto ]</div>
+        <div class="field"><div class="field-label">NOME</div><div class="box"><div class="box-value" id="peq-nome">${p.nome}</div></div></div>
+        <div class="field"><div class="field-label">HABILIDADE | MOTIVAÇÃO</div><div class="box"><div class="box-value" id="peq-habmot">${p.hab} | ${p.mot}</div></div></div>
+        <div class="field"><div class="field-label">FUNÇÃO</div><div class="box"><div class="box-value" id="peq-func">${p.func}</div></div></div>
+        <div class="field"><div class="field-label">SALÁRIO (MENSAL)</div><div class="box"><div class="box-value" id="peq-sal">${p.sal}</div></div></div>
+        <div class="field"><div class="field-label">DATA DA CONTRATAÇÃO (DURAÇÃO)</div><div class="box"><div class="box-value" id="peq-data">${p.dia}  (${p.dur})</div></div></div>
+        <button class="btn" style="background:var(--c2);margin-top:var(--gap)">COORDENAR - EMPRESA</button>
+      </div>
+      <!-- COL 2 -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">PREÇO DA DEMISSÃO</div><div class="box"><div class="box-value">$730,00</div></div></div>
+        <button class="btn" style="background:var(--c6)">DEMITIR PESSOA</button>
+        <div class="field emp-gap-lg"><div class="field-label">PREÇO DO TREINAMENTO</div><div class="box"><div class="box-value">$1.230,00</div></div></div>
+        <button class="btn" style="background:var(--c6)">TREINAR PESSOA</button>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. MOTIVAÇÃO DE PESSOA</div><div class="box"><div class="box-value">10</div></div></div>
+        <button class="btn btn-trabalho">MOTIVAR</button>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:var(--gap)">
+          <div class="field-label" style="text-align:center;width:var(--btn-w)">DIGITE O VALOR DO BÔNUS</div>
+          <div class="box-input-field"><input class="box-input" placeholder="$0,00"></div>
+          <button class="btn" style="background:var(--c6)">BONIFICAR PESSOA</button>
+          <button class="btn" style="background:var(--c6)">AUMENTAR SALÁRIO</button>
+        </div>
+      </div>
+      <!-- COL 3 -->
+      <div class="emp-col">
+        <div class="field"><div class="field-label">INTERESSE DA PESSOA</div><div class="box"><div class="box-value" id="peq-int">${p.int}</div></div></div>
+        <div class="field emp-gap-lg"><div class="field-label">PONTO = QTD. INTERESSE DA PESSOA</div><div class="box"><div class="box-value">1</div></div></div>
+        <button class="btn btn-trabalho">SEDUZIR</button>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:var(--gap)">
+          <div class="field-label" style="text-align:center;width:var(--btn-w)">DIGITE O VALOR DO BÔNUS</div>
+          <div class="box-input-field"><input class="box-input" placeholder="$0,00"></div>
+          <button class="btn" style="background:var(--c6)">BONIFICAR EM PARTICULAR</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+window._perPessoas = [
+  {nome:'Josefina Peres', func:'Zeladoria', hab:12, mot:150, sal:'$6.200,00', int:-9542, dia:'15/06', dur:4},
+  {nome:'Ednaldo Rocha',  func:'Pedreiro',  hab:8,  mot:200, sal:'$5.800,00', int:-2000, dia:'12/06', dur:3},
+  {nome:'Roberto Siqueira',func:'Motorista',hab:10, mot:80,  sal:'$6.000,00', int:500,   dia:'10/06', dur:2},
+];
+function selPerEquipe(el, idx){
+  sel(el);
+  const p = window._perPessoas[idx]; if(!p) return;
+  const set = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+  set('peq-nome',   p.nome);
+  set('peq-habmot', p.hab+' | '+p.mot);
+  set('peq-func',   p.func);
+  set('peq-sal',    p.sal);
+  set('peq-data',   p.dia+'  ('+p.dur+')');
+  set('peq-int',    p.int);
+}
+
+
+function selMsg(el, data, rem){
+  sel(el);
+  const f = document.getElementById('ficha-msg');
+  if(!f) return;
+  // Atualizar ficha (simplificado — será expandido quando adicionarmos dados reais)
+  f.querySelector('.field:nth-child(1) .box-value').textContent = data;
+  f.querySelector('.field:nth-child(2) .box-value').textContent = rem;
+}
+
+function sel(el){
+  el.closest('.col-list').querySelectorAll('.list-row').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function nextDay(){
+  gDay++; if(gDay>30){gDay=1;gMonth++;}
+  const dataStr = (gDay<10?'0'+gDay:gDay)+' / '+(gMonth<10?'0'+gMonth:gMonth);
+  document.getElementById('g-data').textContent = dataStr + '  ('+gDur+')';
+  gPP += Math.floor(Math.random()*18+4);
+  const tppEl = document.getElementById('g-tpp');
+  if(tppEl) tppEl.textContent = gPT + ' + ' + gPP;
+}
+
+/* ══════════════════════════════════════════════════
+   CONFIGURAÇÕES
+══════════════════════════════════════════════════ */
+const CFG_TITLES = {
+  salvar:   'CONFIGURAÇÕES  /  SALVAR JOGO',
+  carregar: 'CONFIGURAÇÕES  /  CARREGAR JOGO',
+  video:    'CONFIGURAÇÕES  /  VÍDEO',
+  audio:    'CONFIGURAÇÕES  /  ÁUDIO',
+  idioma:   'CONFIGURAÇÕES  /  IDIOMA',
+  efeitos:  'CONFIGURAÇÕES  /  EFEITOS',
+  add:      'ADICIONAR  /  MENSAGENS',
+  edit:     'CONFIGURAÇÕES  /  EDITAR',
+};
+
+function cfgTitleBar(key){
+  return `<div class="title-bar"><span class="title-bar-text">${CFG_TITLES[key]||'CONFIGURAÇÕES'}</span></div>`;
+}
+
+function showCfg(key, el){
+  curCfg = key;
+  document.querySelectorAll('.cfg-btn').forEach(b=>b.classList.remove('sel'));
+  if(el) el.classList.add('sel');
+  const m = document.getElementById('cfg-main');
+  const tb = cfgTitleBar(key);
+  // Mostrar SALVAR só nas telas que precisam
+  const saveBtns = {video:true, audio:true, idioma:true, efeitos:true};
+  const svBtn = document.getElementById('cfg-salvar-btn');
+  if(svBtn) svBtn.style.display = saveBtns[key] ? 'flex' : 'none';
+  // Mostrar submenu só quando ADICIONAR está ativo
+  const addSub = document.getElementById('add-submenu');
+  if(addSub) addSub.style.display = key==='add' ? 'flex' : 'none';
+
+  const wrap = (html) => `<div class="cfg-content">${html}</div>`;
+  if(key==='salvar')    { m.innerHTML = tb; return; }
+  if(key==='carregar')  { m.innerHTML = tb + wrap(cfgCarregar()); return; }
+  if(key==='video')     { m.innerHTML = tb + wrap(cfgVideo()); return; }
+  if(key==='audio')     { m.innerHTML = tb + wrap(cfgAudio()); return; }
+  if(key==='idioma')    { m.innerHTML = tb + wrap(cfgIdioma()); return; }
+  if(key==='efeitos')   { m.innerHTML = tb + wrap(cfgEfeitos()); return; }
+  if(key==='add')       { m.innerHTML = tb + wrap(cfgAdd(curAdd)); return; }
+  if(key==='edit')      { m.innerHTML = tb + wrap(cfgEdit(curEdit)); return; }
+}
+
+/* ── SALVAR ──────────────── */
+function cfgSalvar(){
+  const saves=[['16/04/2026 - 21:50','13 / 02','26'],['16/04/2026 - 20:27','12 / 02','26'],['16/04/2026 - 20:15','11 / 02','26'],['16/04/2026 - 19:49','10 / 02','26'],['16/04/2026 - 19:03','09 / 02','26'],['16/04/2026 - 18:37','08 / 02','26']];
+  return `<div style="display:flex;gap:20px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:3px;min-width:380px">
+      <div class="list-hdr"><span>DATAS E HORAS</span><span>DATA DO JOGO</span><span>DURAÇÃO</span></div>
+      ${saves.map((s,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="display:grid;grid-template-columns:1fr auto auto;gap:12px">
+        <span class="r-name" style="font-size:11px">${s[0]}</span>
+        <span class="r-val">${s[1]}</span>
+        <span class="r-val">${s[2]}</span>
+      </div>`).join('')}
+    </div>
+    <div class="col" style="min-width:220px">
+      <div class="field"><div class="field-label">DATA E HORA</div><div class="box"><div class="box-value sm">16/04/2026 - 21:50</div></div></div>
+      <div class="field"><div class="field-label">DATA DO JOGO</div><div class="box"><div class="box-value">13 / 02</div></div></div>
+      <div class="field"><div class="field-label">DURAÇÃO</div><div class="box"><div class="box-value">26</div></div></div>
+      <div style="height:6px"></div>
+      <button class="btn danger">APAGAR SALVAMENTO DO JOGO</button>
+      <button class="btn" style="background:rgba(20,80,140,.55)">CARREGAR SALVAMENTO DO JOGO</button>
+    </div>
+  </div>`;
+}
+
+/* ── CARREGAR ─────────────── */
+function cfgCarregar(){
+  const saves=[
+    {dh:'16/04/2026 - 21:50', datadur:'13 / 02  (26)'},
+    {dh:'16/04/2026 - 20:27', datadur:'12 / 02  (26)'},
+    {dh:'16/04/2026 - 20:15', datadur:'11 / 02  (26)'},
+    {dh:'16/04/2026 - 19:49', datadur:'10 / 02  (26)'},
+    {dh:'16/04/2026 - 19:03', datadur:'09 / 02  (26)'},
+    {dh:'16/04/2026 - 18:37', datadur:'08 / 02  (26)'},
+  ];
+  const rows = saves.map((s,i)=>`
+    <div class="list-row${i===0?' sel':''}" onclick="selSave(this,${i})"
+         style="width:360px;display:grid;grid-template-columns:1fr auto;gap:20px">
+      <span class="r-name" style="font-size:15px;font-weight:400">${s.dh}</span>
+      <span class="r-val" style="font-size:15px;font-weight:400">${s.datadur}</span>
+    </div>`).join('');
+  const s = saves[0];
+  return `
+  <div style="display:flex;gap:0;align-items:flex-start;flex:1;min-height:0;overflow:hidden">
+    <div style="display:flex;flex-direction:column;gap:5px;padding-right:10px;flex-shrink:0">
+      <div class="list-hdr" style="width:360px;display:grid;grid-template-columns:1fr auto;gap:20px">
+        <span>DATAS E HORAS</span>
+        <span>DATA DO JOGO (DURAÇÃO)</span>
+      </div>
+      ${rows}
+    </div>
+    <div class="ficha-panel" style="flex-direction:column;gap:var(--gap);min-width:260px">
+      <div class="field"><div class="field-label">DATA E HORA</div><div class="box"><div class="box-value sm" id="sv-dh">${s.dh}</div></div></div>
+      <div class="field"><div class="field-label">DATA DO JOGO (DURAÇÃO)</div><div class="box"><div class="box-value" id="sv-datadur">${s.datadur}</div></div></div>
+      <button class="cfg-btn" style="margin-top:10px">APAGAR SALVAMENTO</button>
+      <button class="cfg-btn">CARREGAR SALVAMENTO</button>
+    </div>
+  </div>`;
+}
+
+window._saves=[
+  {dh:'16/04/2026 - 21:50', datadur:'13 / 02  (26)'},
+  {dh:'16/04/2026 - 20:27', datadur:'12 / 02  (26)'},
+  {dh:'16/04/2026 - 20:15', datadur:'11 / 02  (26)'},
+  {dh:'16/04/2026 - 19:49', datadur:'10 / 02  (26)'},
+  {dh:'16/04/2026 - 19:03', datadur:'09 / 02  (26)'},
+  {dh:'16/04/2026 - 18:37', datadur:'08 / 02  (26)'},
+];
+function selSave(el, idx){
+  el.closest('div').querySelectorAll('.list-row').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+  const s = window._saves[idx]; if(!s) return;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('sv-dh',      s.dh);
+  set('sv-datadur', s.datadur);
+}
+
+/* ── VÍDEO ────────────────── */
+function cfgVideo(){
+  return `
+  <div style="display:flex;flex-direction:column;gap:5px;max-width:250px">
+    <button class="btn cfg-btn" style="box-shadow:0 2px 0 var(--shadow-color), inset 0 0 0 1px var(--clara)">TELA INTEIRA</button>
+    <button class="btn cfg-btn">EM JANELA</button>
+  </div>`;
+}
+
+/* ── ÁUDIO ────────────────── */
+function cfgAudio(){
+  return `
+  <div style="display:flex;flex-direction:column;gap:var(--gap);max-width:260px">
+    <div class="field"><div class="field-label">TRILHA SONORA (%)</div>
+      <div class="box-input-field"><input class="box-input" type="number" value="100" min="0" max="100"></div>
+    </div>
+    <div class="field"><div class="field-label">EFEITOS SONOROS (%)</div>
+      <div class="box-input-field"><input class="box-input" type="number" value="100" min="0" max="100"></div>
+    </div>
+  </div>`;
+}
+
+/* ── IDIOMA ───────────────── */
+function cfgIdioma(){
+  const langs = ['PORTUGUÊS','INGLÊS','CHINÊS','ESPANHOL','FRANCÊS','ALEMÃO','RUSSO','JAPONÊS'];
+  return `
+  <div style="display:flex;flex-direction:column;gap:5px;max-width:250px">
+    ${langs.map((l,i)=>`<button class="btn cfg-btn${i===0?' sel':''}"
+      onclick="document.querySelectorAll('#idioma-list .btn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')"
+      >${l}</button>`).join('')}
+  </div>`;
+}
+
+/* ── EFEITOS ──────────────── */
+function cfgEfeitos(){
+  const efeitos = ['NEBLINA','RUÍDOS','PARTÍCULAS','TRAÇOS','LINHAS','VINHETA','ILUMINAÇÃO','VARREDURA','SOMBRAS'];
+  return `
+  <div style="display:flex;flex-direction:column;gap:5px;max-width:250px">
+    ${efeitos.map((e,i)=>`<button class="btn cfg-btn${i===0||i===4?' sel':''}"
+      onclick="this.classList.toggle('sel')"
+      >${e}</button>`).join('')}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   ADICIONAR
+══════════════════════════════════════════════════ */
+const ADD_CATS = ['MENSAGENS','EMPRESAS','IMÓVEIS','VEÍCULOS','OBJETOS','CONSUMÍVEIS','PESSOAS'];
+const ADD_KEYS = ['msg','empresas','imoveis','veiculos','objetos','consumiveis','pessoas'];
+
+function cfgAdd(sub){
+  curAdd = sub||'msg';
+  const panels = {
+    msg:         addMsgPanel(),
+    empresas:    addEmpresasPanel(),
+    imoveis:     addImoveisPanel(),
+    veiculos:    addVeiculosPanel(),
+    objetos:     addObjetosPanel(),
+    consumiveis: addConsPanel(),
+    pessoas:     addPessoasPanel(),
+  };
+  return `<div style="flex:1;overflow-y:auto">${panels[curAdd]}</div>`;
+}
+
+
+/* ── FORMULÁRIO ESQUERDO (novo) e LISTA+FICHA direita ── */
+function addFormLeft(fields, label_btn, list_html, ficha_html){
+  return `<div class="add-wrap">
+    <div class="add-col">
+      ${fields}
+      <button class="btn light">${label_btn}</button>
+    </div>
+    <div class="add-list">${list_html}</div>
+    <div class="add-right">${ficha_html}</div>
+  </div>`;
+}
+
+function addMsgPanel(){
+  const rows=['Notícia 06','Notícia 05','Notícia 04','Notícia 03','Notícia 02','Notícia 01'];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name">${r}</span></div>`).join('');
+  const formF = `
+        <div class="field-label" style="text-align:center;width:var(--btn-w)">NOT\u00cdCIA (POSITIVA)</div>
+        <div class="box-input-field" style="height:90px;align-items:flex-start;padding-top:8px"><textarea class="box-input" style="resize:none;height:70px" placeholder="Digite a not\u00edcia positiva..."></textarea></div>
+        <div class="field-label" style="text-align:center;width:var(--btn-w)">NOT\u00cdCIA (NEGATIVA)</div>
+        <div class="box-input-field" style="height:90px;align-items:flex-start;padding-top:8px"><textarea class="box-input" style="resize:none;height:70px" placeholder="Digite a not\u00edcia negativa..."></textarea></div>
+        <div class="field"><div class="field-label">VALOR DE IMPACTO</div><div class="box-input-field"><input class="box-input" placeholder="$0,00"></div></div>`;
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        ${formF}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>NOTÍCIAS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        ${formF}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addEmpresasPanel(){
+  const rows=['Empresa 06','Empresa 05','Empresa 04','Empresa 03','Empresa 02','Empresa 01'];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name">${r}</span></div>`).join('');
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">Imagem .png ou .jpg quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DA EMPRESA</div><div class="box-input-field"><input class="box-input" placeholder="Empresa|"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>EMPRESAS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DA EMPRESA</div><div class="box-input-field"><input class="box-input" placeholder="Empresa 06|"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addImoveisPanel(){
+  const rows=[['Imóvel 04','$500.000,00'],['Imóvel 03','$100.000,00'],['Imóvel 02','$250.000,00'],['Imóvel 01','$50.000,00']];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name" style="flex:1">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('');
+  const fields = `
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Apartamento|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$200.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="20" style="color:var(--yellow)"></div></div>`;
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        ${fields}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>IMÓVEIS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Imóvel 04|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$500.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="50" style="color:var(--yellow)"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addVeiculosPanel(){
+  const rows=[['Veículo 03','$100.000,00'],['Veículo 02','$30.000,00'],['Veículo 01','$50.000,00']];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name" style="flex:1">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('');
+  const fields = `
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Carro|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$50.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="5" style="color:var(--yellow)"></div></div>`;
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        ${fields}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>VEÍCULOS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Veículo 03|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$100.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="10" style="color:var(--yellow)"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addObjetosPanel(){
+  const rows=[['Objeto 06','$10.000,00'],['Objeto 05','$500,00'],['Objeto 04','$2.500,00'],['Objeto 03','$900,00'],['Objeto 02','$100,00'],['Objeto 01','$50,00']];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name" style="flex:1">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('');
+  const fields = `
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Smartphone|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$2.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="2" style="color:var(--yellow)"></div></div>`;
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        ${fields}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>OBJETOS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Objeto 06|"></div></div>
+        <div class="field"><div class="field-label">PREÇO DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="$10.000,00"></div></div>
+        <div class="field"><div class="field-label">BÔNUS (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="10" style="color:var(--yellow)"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addConsPanel(){
+  const rows=[['Consumível 06','$1,00'],['Consumível 05','$21,00'],['Consumível 04','$50,00'],['Consumível 03','$200,00'],['Consumível 02','$2,50'],['Consumível 01','$120,00']];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name" style="flex:1">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('');
+  const fields = `
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Cigarros|"></div></div>
+        <div class="field"><div class="field-label">PREÇO POR DOSE</div><div class="box-input-field"><input class="box-input" placeholder="$0,50|"></div></div>
+        <div class="field"><div class="field-label">NÚMERO DE DOSES</div><div class="box-input-field"><input class="box-input" type="number" placeholder="20"></div></div>
+        <div class="field"><div class="field-label">BÔNUS POR DOSE (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="0" style="color:var(--yellow)"></div></div>`;
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        ${fields}
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>CONSUMÍVEIS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box" onclick="pickImg(this)">[ imagem ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <button class="btn cfg-btn" onclick="pickImg(this.previousElementSibling)">TROCAR FOTO</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">imagem .jpg e .png quadrada</div></div></div>
+        <div class="field"><div class="field-label">NOME DO ITEM</div><div class="box-input-field"><input class="box-input" placeholder="Consumível 06|"></div></div>
+        <div class="field"><div class="field-label">PREÇO POR DOSE</div><div class="box-input-field"><input class="box-input" placeholder="$0,10|"></div></div>
+        <div class="field"><div class="field-label">NÚMERO DE DOSES</div><div class="box-input-field"><input class="box-input" type="number" placeholder="10"></div></div>
+        <div class="field"><div class="field-label">BÔNUS POR DOSE (PONTOS)</div><div class="box-input-field"><input class="box-input" type="number" placeholder="0" style="color:var(--yellow)"></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+
+function addPessoasPanel(){
+  const rows=['Pessoa 12','Pessoa 11','Pessoa 10','Pessoa 09','Pessoa 08','Pessoa 07','Pessoa 06','Pessoa 05','Pessoa 04','Pessoa 03','Pessoa 02','Pessoa 01'];
+  const listHTML = rows.map((r,i)=>`<div class="list-row${i===0?' sel':''}" onclick="sel(this)" style="width:360px"><span class="r-name">${r}</span></div>`).join('');
+  return `
+    <div class="add-wrap">
+      <div class="add-col">
+        <div class="photo-box-sq" onclick="pickImg(this)">[ foto ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <div class="field"><div class="field-label">NOME DA PESSOA</div><div class="box-input-field"><input class="box-input" placeholder="Adalberto|"></div></div>
+        <button class="btn outline" style="margin-top:4px">GALERIA DE FOTOS</button>
+        <div class="field"><div class="field-label">REQUISITO</div><div class="box"><div class="box-value sm" style="color:var(--text3)">.png ou .jpg qualquer tamanho</div></div></div>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">INCLUIR ELEMENTO</button>
+      </div>
+      <div class="add-list" style="gap:5px">
+        <div class="list-hdr" style="width:360px"><span>PESSOAS</span></div>
+        ${listHTML}
+      </div>
+      <div class="add-right ficha-panel" style="flex-direction:column;gap:var(--gap)">
+        <div class="photo-box-sq" onclick="pickImg(this)">[ foto ]<input type="file" accept="image/*" style="display:none" onchange="loadImg(this)"></div>
+        <div class="field"><div class="field-label">NOME DA PESSOA</div><div class="box-input-field"><input class="box-input" placeholder="Adalberto|"></div></div>
+        <button class="btn outline" style="margin-top:4px">GALERIA DE FOTOS</button>
+        <button class="btn cfg-btn" style="margin-top:var(--gap)">APAGAR ELEMENTO</button>
+        <button class="btn cfg-btn">SALVAR ELEMENTO</button>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
